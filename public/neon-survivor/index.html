@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>네온 서바이버 - Neon Survivor</title>
+<meta name="description" content="몰려오는 적을 피하고 레벨업하며 살아남는 네온 서바이벌 게임">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05060f;overflow:hidden;font-family:Outfit,sans-serif;color:#fff;user-select:none}
+canvas{display:block}
+#hud{position:fixed;top:0;left:0;right:0;padding:14px 20px;display:flex;gap:20px;align-items:center;pointer-events:none}
+.bar{flex:1;height:12px;background:#ffffff14;border-radius:8px;overflow:hidden;border:1px solid #ffffff22}
+.bar>div{height:100%;width:0;transition:width .15s}
+#xp>div{background:linear-gradient(90deg,#00f0ff,#a855f7)}
+#hp>div{background:linear-gradient(90deg,#ff2e63,#ff9a3c)}
+.stat{font-weight:700;font-size:18px;text-shadow:0 0 10px #00f0ff;min-width:80px}
+.overlay{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#05060fcc;backdrop-filter:blur(8px);gap:18px;text-align:center}
+.hidden{display:none!important}
+h1{font-size:64px;font-weight:900;background:linear-gradient(90deg,#00f0ff,#a855f7,#ff2e63);-webkit-background-clip:text;color:transparent;animation:glow 2s ease-in-out infinite alternate}
+@keyframes glow{to{filter:drop-shadow(0 0 20px #a855f7)}}
+h2{font-size:36px}
+p{opacity:.8}
+button{font:700 20px Outfit;padding:14px 40px;border:none;border-radius:40px;background:linear-gradient(90deg,#00f0ff,#a855f7);color:#05060f;cursor:pointer;transition:transform .15s,box-shadow .15s}
+button:hover{transform:scale(1.07);box-shadow:0 0 30px #a855f7}
+#cards{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.card{width:200px;padding:24px 16px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff2a;cursor:pointer;transition:.2s}
+.card:hover{transform:translateY(-8px);border-color:#00f0ff;box-shadow:0 0 30px #00f0ff55}
+.card .ic{font-size:44px}.card b{display:block;margin:10px 0 6px;font-size:19px}.card small{opacity:.75}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hidden">
+  <div class="stat" id="lv">Lv 1</div>
+  <div class="bar" id="hp"><div></div></div>
+  <div class="bar" id="xp"><div></div></div>
+  <div class="stat" id="time">0:00</div>
+  <div class="stat" id="kills">💀 0</div>
+</div>
+<main id="start" class="overlay">
+  <h1>NEON SURVIVOR</h1>
+  <p>WASD / 방향키로 이동 · 공격은 자동!<br>보석을 모아 레벨업하고 최대한 오래 살아남으세요</p>
+  <button id="startBtn">게임 시작</button>
+  <p id="best"></p>
+</main>
+<div id="levelup" class="overlay hidden"><h2>⚡ 레벨 업! 능력을 선택하세요</h2><div id="cards"></div></div>
+<div id="over" class="overlay hidden"><h2>게임 오버</h2><p id="result"></p><button id="retryBtn">다시 하기</button></div>
+<script>
+const cv=document.getElementById('c'),ctx=cv.getContext('2d');
+let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener('resize',rs);
+const keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+// touch joystick
+let touch=null;cv.addEventListener('touchstart',e=>{const t=e.touches[0];touch={sx:t.clientX,sy:t.clientY,dx:0,dy:0}});
+cv.addEventListener('touchmove',e=>{if(!touch)return;const t=e.touches[0];touch.dx=t.clientX-touch.sx;touch.dy=t.clientY-touch.sy;e.preventDefault()},{passive:false});
+cv.addEventListener('touchend',()=>touch=null);
+
+let P,enemies,bullets,gems,parts,orbs,texts,t,kills,running,paused,spawnT,shootT,shake;
+const $=id=>document.getElementById(id);
+$('best').textContent='최고 기록: '+fmt(+localStorage.nsBest||0);
+function fmt(s){s=Math.floor(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+
+function init(){
+  P={x:0,y:0,r:14,spd:220,hp:100,maxHp:100,lv:1,xp:0,next:5,dmg:10,rate:.5,multi:1,pierce:0,orbit:0,magnet:90,regen:0,bspd:520};
+  enemies=[];bullets=[];gems=[];parts=[];orbs=[];texts=[];t=0;kills=0;spawnT=0;shootT=0;shake=0;running=true;paused=false;
+}
+const UP=[
+ {ic:'💥',n:'파워 업',d:'공격력 +40%',f:()=>P.dmg*=1.4},
+ {ic:'⚡',n:'속사',d:'공격 속도 +25%',f:()=>P.rate*=.75},
+ {ic:'🔱',n:'멀티샷',d:'투사체 +1',f:()=>P.multi++},
+ {ic:'🗡️',n:'관통',d:'적 1명 더 관통',f:()=>P.pierce++},
+ {ic:'🪐',n:'궤도 구체',d:'회전하는 구체 +1',f:()=>P.orbit++},
+ {ic:'👟',n:'신속',d:'이동 속도 +15%',f:()=>P.spd*=1.15},
+ {ic:'❤️',n:'강인함',d:'최대 체력 +30 & 회복',f:()=>{P.maxHp+=30;P.hp=P.maxHp}},
+ {ic:'🧲',n:'자석',d:'보석 흡수 범위 +50%',f:()=>P.magnet*=1.5},
+ {ic:'💚',n:'재생',d:'초당 체력 +1.5',f:()=>P.regen+=1.5},
+];
+function levelUp(){
+  paused=true;const c=$('cards');c.innerHTML='';
+  [...UP].sort(()=>Math.random()-.5).slice(0,3).forEach(u=>{
+    const d=document.createElement('div');d.className='card';d.innerHTML=`<div class="ic">${u.ic}</div><b>${u.n}</b><small>${u.d}</small>`;
+    d.onclick=()=>{u.f();$('levelup').classList.add('hidden');paused=false;last=performance.now()};c.appendChild(d)});
+  $('levelup').classList.remove('hidden');
+}
+function spawn(){
+  const a=Math.random()*Math.PI*2,d=Math.max(W,H)*.6+50,m=1+t/60;
+  const r=Math.random(),type=t>40&&r<.12?'tank':t>20&&r<.35?'fast':'basic';
+  const S={basic:{r:12,hp:18,spd:80,c:'#ff2e63',xp:1},fast:{r:9,hp:10,spd:150,c:'#ffd23f',xp:1},tank:{r:22,hp:90,spd:50,c:'#a855f7',xp:4}}[type];
+  enemies.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,r:S.r,hp:S.hp*m,spd:S.spd*(1+t/400),c:S.c,xp:S.xp,hit:0});
+  if(t>0&&Math.floor(t)%60===59&&!enemies.some(e=>e.boss)){enemies.push({x:P.x+d,y:P.y,r:40,hp:800*m,maxHp:800*m,spd:60,c:'#ff6b00',xp:30,hit:0,boss:true})}
+}
+function burst(x,y,c,n=10){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=50+Math.random()*200;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.5,c})}}
+function hurtE(e,dmg){e.hp-=dmg;e.hit=.1;texts.push({x:e.x,y:e.y-e.r,s:Math.round(dmg),l:.6})}
+
+let last=0;
+function loop(now){
+  const dt=Math.min((now-last)/1000,.05);last=now;
+  if(running&&!paused)update(dt);
+  draw();requestAnimationFrame(loop);
+}
+function update(dt){
+  t+=dt;
+  let mx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),my=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  if(touch){mx=touch.dx;my=touch.dy}
+  const ml=Math.hypot(mx,my);if(ml>.1){P.x+=mx/ml*P.spd*dt;P.y+=my/ml*P.spd*dt}
+  P.hp=Math.min(P.maxHp,P.hp+P.regen*dt);
+  spawnT-=dt;if(spawnT<=0){spawn();spawnT=Math.max(.08,.9-t/90)}
+  // shoot
+  shootT-=dt;
+  if(shootT<=0&&enemies.length){
+    let tg=null,bd=1e9;for(const e of enemies){const d=Math.hypot(e.x-P.x,e.y-P.y);if(d<bd){bd=d;tg=e}}
+    if(bd<600){shootT=P.rate;const base=Math.atan2(tg.y-P.y,tg.x-P.x);
+      for(let i=0;i<P.multi;i++){const a=base+(i-(P.multi-1)/2)*.18;bullets.push({x:P.x,y:P.y,vx:Math.cos(a)*P.bspd,vy:Math.sin(a)*P.bspd,l:1.4,p:P.pierce,hitSet:new Set()})}}
+  }
+  for(const b of bullets){b.x+=b.vx*dt;b.y+=b.vy*dt;b.l-=dt;
+    for(const e of enemies){if(b.l>0&&!b.hitSet.has(e)&&Math.hypot(e.x-b.x,e.y-b.y)<e.r+5){b.hitSet.add(e);hurtE(e,P.dmg);if(b.p--<=0)b.l=0}}}
+  bullets=bullets.filter(b=>b.l>0);
+  // orbit
+  for(let i=0;i<P.orbit;i++){const a=t*3+i*6.28/P.orbit,ox=P.x+Math.cos(a)*70,oy=P.y+Math.sin(a)*70;
+    for(const e of enemies)if(Math.hypot(e.x-ox,e.y-oy)<e.r+10&&e.hit<=0)hurtE(e,P.dmg*.8)}
+  // enemies
+  for(const e of enemies){const a=Math.atan2(P.y-e.y,P.x-e.x);e.x+=Math.cos(a)*e.spd*dt;e.y+=Math.sin(a)*e.spd*dt;e.hit-=dt;
+    if(Math.hypot(e.x-P.x,e.y-P.y)<e.r+P.r){P.hp-=(e.boss?40:15)*dt;shake=6}}
+  enemies=enemies.filter(e=>{if(e.hp<=0){kills++;burst(e.x,e.y,e.c,e.boss?60:12);gems.push({x:e.x,y:e.y,v:e.xp});if(e.boss)shake=20;return false}return true});
+  // gems
+  for(const g of gems){const d=Math.hypot(P.x-g.x,P.y-g.y);if(d<P.magnet){g.x+=(P.x-g.x)/d*500*dt;g.y+=(P.y-g.y)/d*500*dt}
+    if(d<P.r+6){g.got=1;P.xp+=g.v;if(P.xp>=P.next){P.xp-=P.next;P.lv++;P.next=Math.floor(P.next*1.35+3);levelUp()}}}
+  gems=gems.filter(g=>!g.got);
+  for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.l-=dt}parts=parts.filter(p=>p.l>0);
+  for(const x of texts){x.y-=40*dt;x.l-=dt}texts=texts.filter(x=>x.l>0);
+  shake*=.85;
+  if(P.hp<=0)gameOver();
+  $('lv').textContent='Lv '+P.lv;$('time').textContent=fmt(t);$('kills').textContent='💀 '+kills;
+  $('hp').firstElementChild.style.width=P.hp/P.maxHp*100+'%';$('xp').firstElementChild.style.width=P.xp/P.next*100+'%';
+}
+function draw(){
+  ctx.fillStyle='#05060f';ctx.fillRect(0,0,W,H);
+  if(!P)return;
+  ctx.save();ctx.translate(W/2-P.x+(Math.random()-.5)*shake,H/2-P.y+(Math.random()-.5)*shake);
+  // grid
+  ctx.strokeStyle='#ffffff0c';ctx.lineWidth=1;const g=60,sx=Math.floor((P.x-W/2)/g)*g,sy=Math.floor((P.y-H/2)/g)*g;
+  ctx.beginPath();for(let x=sx;x<P.x+W/2+g;x+=g){ctx.moveTo(x,sy);ctx.lineTo(x,sy+H+g*2)}for(let y=sy;y<P.y+H/2+g;y+=g){ctx.moveTo(sx,y);ctx.lineTo(sx+W+g*2,y)}ctx.stroke();
+  ctx.shadowBlur=15;
+  for(const gm of gems){ctx.fillStyle=ctx.shadowColor=gm.v>3?'#ff9a3c':'#00f0ff';ctx.beginPath();ctx.moveTo(gm.x,gm.y-6);ctx.lineTo(gm.x+5,gm.y);ctx.lineTo(gm.x,gm.y+6);ctx.lineTo(gm.x-5,gm.y);ctx.fill()}
+  for(const e of enemies){ctx.fillStyle=ctx.shadowColor=e.hit>0?'#fff':e.c;ctx.beginPath();ctx.arc(e.x,e.y,e.r,0,7);ctx.fill();
+    if(e.boss){ctx.fillStyle='#0008';ctx.fillRect(e.x-40,e.y-55,80,6);ctx.fillStyle='#ff6b00';ctx.fillRect(e.x-40,e.y-55,80*Math.max(0,e.hp/e.maxHp),6)}}
+  ctx.fillStyle=ctx.shadowColor='#fff';for(const b of bullets){ctx.beginPath();ctx.arc(b.x,b.y,4,0,7);ctx.fill()}
+  for(let i=0;i<P.orbit;i++){const a=t*3+i*6.28/P.orbit;ctx.fillStyle=ctx.shadowColor='#a855f7';ctx.beginPath();ctx.arc(P.x+Math.cos(a)*70,P.y+Math.sin(a)*70,9,0,7);ctx.fill()}
+  for(const p of parts){ctx.globalAlpha=p.l*2;ctx.fillStyle=ctx.shadowColor=p.c;ctx.fillRect(p.x-2,p.y-2,4,4)}ctx.globalAlpha=1;
+  ctx.fillStyle=ctx.shadowColor='#00f0ff';ctx.shadowBlur=30;ctx.beginPath();ctx.arc(P.x,P.y,P.r,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(P.x,P.y,P.r*.5,0,7);ctx.fill();
+  ctx.shadowBlur=0;ctx.font='bold 14px Outfit';ctx.textAlign='center';
+  for(const x of texts){ctx.globalAlpha=x.l/.6;ctx.fillStyle='#fff';ctx.fillText(x.s,x.x,x.y)}ctx.globalAlpha=1;
+  ctx.restore();
+}
+function gameOver(){
+  running=false;const best=Math.max(t,+localStorage.nsBest||0);localStorage.nsBest=best;
+  $('result').innerHTML=`생존 시간 <b>${fmt(t)}</b> · 처치 <b>${kills}</b> · 레벨 <b>${P.lv}</b><br>최고 기록 ${fmt(best)}`;
+  $('over').classList.remove('hidden');
+}
+function start(){init();['start','over'].forEach(i=>$(i).classList.add('hidden'));$('hud').classList.remove('hidden');last=performance.now()}
+$('startBtn').onclick=start;$('retryBtn').onclick=start;
+requestAnimationFrame(loop);
+</script>
+<a href="../arcade.html" id="arcade-home" title="게임 꾸러미로" style="position:fixed;top:16px;right:16px;z-index:9999;padding:9px 16px;border-radius:999px;background:rgba(20,10,40,.8);border:1px solid #a46bff;color:#e6d9ff;font:700 14px sans-serif;text-decoration:none;backdrop-filter:blur(6px)">🏠 게임 꾸러미</a>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>예찬 아케이드 — 게임 꾸러미</title>
+  <meta name="description" content="리듬 게임, 서바이버, 대쉬, 플랫포머를 한곳에서 고르는 네온 게임 꾸러미" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh; font-family: 'Outfit', sans-serif; color: #fff;
+      background: radial-gradient(circle at 20% 10%, #2a0f4a 0%, transparent 50%),
+                  radial-gradient(circle at 80% 90%, #0f2a4a 0%, transparent 50%), #07050f;
+      display: flex; flex-direction: column; align-items: center; padding: 60px 20px;
+      overflow-x: hidden;
+    }
+    .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background-image: radial-gradient(1px 1px at 10% 20%, #fff8, transparent), radial-gradient(1px 1px at 70% 30%, #fff6, transparent),
+        radial-gradient(2px 2px at 40% 80%, #fff5, transparent), radial-gradient(1px 1px at 90% 60%, #fff8, transparent),
+        radial-gradient(1px 1px at 25% 55%, #fff6, transparent), radial-gradient(2px 2px at 60% 10%, #fff4, transparent);
+      animation: twinkle 4s ease-in-out infinite alternate; }
+    @keyframes twinkle { to { opacity: .4; } }
+    header { text-align: center; margin-bottom: 48px; z-index: 1; }
+    h1 { font-size: clamp(40px, 7vw, 72px); font-weight: 900; letter-spacing: 4px;
+      background: linear-gradient(90deg, #3fffb0, #a46bff, #ff3fb4, #ff8a3f); background-size: 300%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: flow 6s linear infinite; filter: drop-shadow(0 0 20px #a46bff88); }
+    @keyframes flow { to { background-position: 300% 0; } }
+    header p { margin-top: 10px; color: #b9a8e0; font-size: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px;
+      width: 100%; max-width: 1180px; z-index: 1; }
+    .card { --c: #a46bff; position: relative; display: flex; flex-direction: column; gap: 10px;
+      padding: 28px 24px; border-radius: 22px; text-decoration: none; color: #fff;
+      background: linear-gradient(160deg, #ffffff12, #ffffff04); border: 1px solid #ffffff1c;
+      backdrop-filter: blur(10px); overflow: hidden;
+      transition: transform .25s, box-shadow .25s, border-color .25s;
+      animation: rise .6s backwards; }
+    .card:nth-child(2) { animation-delay: .08s; } .card:nth-child(3) { animation-delay: .16s; } .card:nth-child(4) { animation-delay: .24s; }
+    @keyframes rise { from { opacity: 0; transform: translateY(30px); } }
+    .card::before { content: ''; position: absolute; inset: -40% 40% 40% -40%;
+      background: radial-gradient(circle, var(--c), transparent 70%); opacity: .25; transition: opacity .25s; }
+    .card:hover { transform: translateY(-8px) scale(1.02); border-color: var(--c); box-shadow: 0 0 40px -6px var(--c); }
+    .card:hover::before { opacity: .5; }
+    .icon { font-size: 54px; filter: drop-shadow(0 0 14px var(--c)); transition: transform .3s; position: relative; }
+    .card:hover .icon { transform: rotate(-8deg) scale(1.15); }
+    .card h2 { font-size: 26px; font-weight: 900; position: relative; }
+    .tag { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 1px; padding: 4px 10px;
+      border-radius: 999px; color: var(--c); border: 1px solid var(--c); position: relative; }
+    .card p { color: #cfc4ea; line-height: 1.5; font-size: 15px; position: relative; flex: 1; }
+    .play { margin-top: 8px; padding: 12px; border-radius: 12px; text-align: center; font-weight: 900; letter-spacing: 2px;
+      background: var(--c); color: #0b0716; position: relative; transition: letter-spacing .2s; }
+    .card:hover .play { letter-spacing: 5px; }
+    footer { margin-top: 50px; color: #6f6390; font-size: 14px; z-index: 1; }
+  </style>
+</head>
+<body>
+  <div class="stars"></div>
+  <header>
+    <h1>🕹️ 게임 꾸러미</h1>
+    <p>하고 싶은 게임을 골라 보세요!</p>
+  </header>
+  <main class="grid">
+    <a class="card" id="game-rhythm" href="rhythm-game/index.html" style="--c:#ff3fb4">
+      <span class="icon">🎵</span><span class="tag">리듬</span>
+      <h2>NEON BEAT</h2>
+      <p>괴물이 던지는 폭탄을 D·F·J·K로 박자 맞춰 쳐내요. 4개 꾸러미, 12곡!</p>
+      <span class="play">PLAY ▶</span>
+    </a>
+    <a class="card" id="game-survivor" href="neon-survivor/index.html" style="--c:#3fffb0">
+      <span class="icon">⚔️</span><span class="tag">서바이벌</span>
+      <h2>네온 서바이버</h2>
+      <p>몰려오는 적들 사이에서 끝까지 살아남아요.</p>
+      <span class="play">PLAY ▶</span>
+    </a>
+    <a class="card" id="game-dash" href="geometry-dash/index.html" style="--c:#ffd34d">
+      <span class="icon">🔷</span><span class="tag">대쉬</span>
+      <h2>Neon Dash</h2>
+      <p>박자에 맞춰 점프! 지오메트리 대쉬 스타일 리듬 플랫포머.</p>
+      <span class="play">PLAY ▶</span>
+    </a>
+    <a class="card" id="game-platformer" href="platformer-game/index.html" style="--c:#4dc3ff">
+      <span class="icon">🦘</span><span class="tag">플랫포머</span>
+      <h2>Lumen Leap</h2>
+      <p>네온 발판을 뛰어넘으며 모험하는 플랫포머 게임.</p>
+      <span class="play">PLAY ▶</span>
+    </a>
+  </main>
+  <footer>made by 예찬 · 🕹️ ARCADE</footer>
+</body>
+</html>

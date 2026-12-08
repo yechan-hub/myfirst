@@ -4754,4 +4754,97 @@ h1 {
   background-color: #78350f;
 }
 
+/* 수학 행성 탐험대 */
+.math-planet {
+  --math-yellow: #fbbf24;
+  --math-blue: #38bdf8;
+  --math-ink: #eaf6ff;
+  min-height: 100vh;
+  padding: 86px 18px 32px;
+  display: grid;
+  place-items: center;
+  color: var(--math-ink);
+  background:
+    radial-gradient(circle at 15% 20%, rgba(56, 189, 248, 0.18), transparent 28%),
+    radial-gradient(circle at 85% 70%, rgba(167, 139, 250, 0.18), transparent 30%),
+    linear-gradient(150deg, #07142f, #111044 55%, #071225);
+  font-family: Pretendard, "Noto Sans KR", system-ui, sans-serif;
+}
+
+.math-planet__panel {
+  width: min(720px, 100%);
+  padding: clamp(22px, 5vw, 42px);
+  border: 1px solid rgba(125, 211, 252, 0.35);
+  border-radius: 28px;
+  background: rgba(8, 21, 52, 0.9);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4), inset 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.math-planet__intro, .math-planet__complete { text-align: center; }
+.math-planet__hero, .math-planet__trophy { font-size: 70px; filter: drop-shadow(0 12px 22px rgba(56, 189, 248, 0.35)); }
+.math-planet__eyebrow { margin: 12px 0 4px; color: #7dd3fc; font-size: 12px; font-weight: 900; letter-spacing: 0.18em; }
+.math-planet h1 { margin: 0; font-size: clamp(30px, 6vw, 48px); color: #fff; }
+.math-planet__lead { max-width: 520px; margin: 14px auto 28px; color: #bfdbfe; line-height: 1.7; }
+
+.math-planet__grades { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin: 0 0 24px; padding: 0; border: 0; }
+.math-planet__grades legend { grid-column: 1 / -1; width: 100%; margin-bottom: 6px; font-weight: 800; color: #fff; }
+.math-planet__grades button { min-height: 82px; padding: 14px; border: 2px solid #263a62; border-radius: 16px; background: #101f42; color: #dbeafe; cursor: pointer; }
+.math-planet__grades button strong, .math-planet__grades button span { display: block; }
+.math-planet__grades button strong { font-size: 18px; margin-bottom: 5px; }
+.math-planet__grades button span { color: #93c5fd; font-size: 12px; }
+.math-planet__grades button:hover, .math-planet__grades button.is-selected { border-color: var(--math-yellow); background: #263158; transform: translateY(-2px); }
+
+.math-planet__primary, .math-planet__secondary { min-height: 48px; padding: 12px 22px; border-radius: 14px; font-weight: 900; font-size: 15px; cursor: pointer; }
+.math-planet__primary { border: 0; color: #172033; background: linear-gradient(135deg, #fde047, #fb923c); box-shadow: 0 8px 24px rgba(251, 191, 36, 0.25); }
+.math-planet__secondary { border: 1px solid #4b6494; color: #dbeafe; background: #14264a; }
+.math-planet__primary:hover, .math-planet__secondary:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.math-planet__comfort, .math-planet__praise { color: #a5b4fc; font-size: 13px; margin-top: 18px; }
+
+.math-planet__status, .math-planet__status > div { display: flex; align-items: center; }
+.math-planet__status { justify-content: space-between; gap: 16px; }
+.math-planet__status > div { gap: 12px; }
+.math-planet__status small, .math-planet__status strong { display: block; }
+.math-planet__status small { color: #93c5fd; font-size: 11px; }
+.math-planet__status strong { color: #fff; font-size: 18px; }
+.math-planet__planet-icon { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; font-size: 34px; background: color-mix(in srgb, var(--planet-color) 24%, transparent); }
+.math-planet__score { text-align: right; }
+
+.math-planet__route { margin: 26px 0; }
+.math-planet__route-label, .math-planet__worlds { display: flex; justify-content: space-between; }
+.math-planet__route-label { color: #bfdbfe; font-size: 12px; font-weight: 800; }
+.math-planet__track { height: 12px; margin: 9px 0 11px; overflow: hidden; border-radius: 99px; background: #192d52; }
+.math-planet__track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #38bdf8, #fde047); transition: width 0.35s ease; }
+.math-planet__worlds span { font-size: 24px; opacity: 0.3; filter: grayscale(1); }
+.math-planet__worlds span.visited { opacity: 1; filter: none; transform: scale(1.12); }
+
+.math-planet__question { padding: clamp(20px, 5vw, 36px); border-radius: 22px; text-align: center; background: rgba(15, 34, 70, 0.86); }
+.math-planet__question > p { margin: 0; color: #7dd3fc; font-size: 12px; font-weight: 800; }
+.math-planet__question h2 { margin: 18px 0 22px; color: #fff; font-size: clamp(38px, 9vw, 64px); letter-spacing: 0.04em; }
+.math-planet__question form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; max-width: 460px; margin: auto; }
+.math-planet__question label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.math-planet__question input { min-width: 0; height: 52px; padding: 0 16px; border: 2px solid #38568d; border-radius: 14px; outline: 0; color: #172033; background: #fff; font-size: 20px; font-weight: 900; }
+.math-planet__question input:focus { border-color: var(--math-yellow); box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.18); }
+.math-planet__feedback, .math-planet__hint { margin-top: 16px; padding: 13px 16px; border-radius: 13px; line-height: 1.55; }
+.math-planet__feedback.correct { color: #d1fae5; background: rgba(16, 185, 129, 0.18); }
+.math-planet__feedback.retry { color: #ffedd5; background: rgba(249, 115, 22, 0.18); }
+.math-planet__hint { color: #fef3c7; background: rgba(245, 158, 11, 0.14); }
+.math-planet__actions { margin-top: 18px; }
+
+.math-planet__stars { margin: 18px 0; font-size: 50px; letter-spacing: 8px; color: #33466c; }
+.math-planet__stars .on { color: #facc15; filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.55)); }
+.math-planet__result { color: #dbeafe; font-size: 18px; }
+.math-planet__summary { display: grid; gap: 10px; max-width: 460px; margin: 22px auto; }
+.math-planet__summary div { display: flex; justify-content: space-between; padding: 13px 16px; border-radius: 12px; background: #10244a; }
+.math-planet__summary dt { color: #93c5fd; }
+.math-planet__summary dd { margin: 0; color: #fff; font-weight: 900; }
+.math-planet__complete > .math-planet__secondary { display: block; margin: 10px auto 0; }
+
+@media (max-width: 540px) {
+  .math-planet { padding: 76px 10px 18px; }
+  .math-planet__panel { border-radius: 20px; }
+  .math-planet__grades { grid-template-columns: 1fr; }
+  .math-planet__question form { grid-template-columns: 1fr; }
+  .math-planet__question form .math-planet__primary { width: 100%; }
+  .math-planet__status strong { font-size: 15px; }
+}
 

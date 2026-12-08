@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lumen Leap — 네온 플랫포머</title>
+  <meta name="description" content="빛의 정령 루멘이 되어 네온 세계를 점프하며 별빛을 모으는 플랫포머 게임" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="wrap">
+    <canvas id="game" width="960" height="540"></canvas>
+
+    <div id="hud" class="hidden">
+      <div class="pill" id="hud-level">STAGE 1</div>
+      <div class="pill" id="hud-coins">✦ 0 / 0</div>
+      <div class="pill" id="hud-lives">♥♥♥</div>
+      <div class="pill" id="hud-abil">능력 없음</div>
+      <div class="pill" id="hud-time">0.0s</div>
+    </div>
+
+    <section id="title" class="overlay">
+      <h1>LUMEN <span>LEAP</span></h1>
+      <p class="sub">빛의 정령 루멘과 함께 네온 세계를 건너세요</p>
+      <button id="btn-start" class="btn">게임 시작</button>
+      <button id="btn-new" class="btn btn-ghost hidden">처음부터</button>
+      <p id="save-info" class="sub"></p>
+      <div class="keys">
+        <div><kbd>←</kbd><kbd>→</kbd> / <kbd>A</kbd><kbd>D</kbd> 이동</div>
+        <div><kbd>Space</kbd> / <kbd>↑</kbd> 점프 (공중에서 한 번 더!)</div>
+        <div><kbd>S</kbd> / <kbd>↓</kbd> 공중: <b>내려찍기</b> (블록 파괴·충격파) &nbsp;·&nbsp; 땅: <b>앉기</b></div>
+        <div><kbd>Shift</kbd> 대시 &nbsp;·&nbsp; <kbd>P</kbd> 일시정지</div>
+        <div><kbd>C</kbd> 공격 (능력 필요) &nbsp;·&nbsp; <kbd>Q</kbd> 무기 바꾸기</div>
+      </div>
+    </section>
+
+    <section id="message" class="overlay hidden">
+      <h2 id="msg-title">STAGE CLEAR</h2>
+      <p id="msg-body" class="sub"></p>
+      <button id="btn-next" class="btn">계속</button>
+    </section>
+  </main>
+  <script src="game.js"></script>
+<a href="../arcade.html" id="arcade-home" title="게임 꾸러미로" style="position:fixed;top:16px;right:16px;z-index:9999;padding:9px 16px;border-radius:999px;background:rgba(20,10,40,.8);border:1px solid #a46bff;color:#e6d9ff;font:700 14px sans-serif;text-decoration:none;backdrop-filter:blur(6px)">🏠 게임 꾸러미</a>
+</body>
+</html>
