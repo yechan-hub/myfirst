@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>예찬 아케이드 — 게임 꾸러미</title>
-  <meta name="description" content="리듬 게임, 서바이버, 대쉬, 플랫포머를 한곳에서 고르는 네온 게임 꾸러미" />
+  <meta name="description" content="NEON BEAT, Neon Dash, Lumen Leap을 한곳에서 즐기는 예찬의 게임 꾸러미" />
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -36,7 +36,7 @@
       backdrop-filter: blur(10px); overflow: hidden;
       transition: transform .25s, box-shadow .25s, border-color .25s;
       animation: rise .6s backwards; }
-    .card:nth-child(2) { animation-delay: .08s; } .card:nth-child(3) { animation-delay: .16s; } .card:nth-child(4) { animation-delay: .24s; }
+    .card:nth-child(2) { animation-delay: .08s; } .card:nth-child(3) { animation-delay: .16s; }
     @keyframes rise { from { opacity: 0; transform: translateY(30px); } }
     .card::before { content: ''; position: absolute; inset: -40% 40% 40% -40%;
       background: radial-gradient(circle, var(--c), transparent 70%); opacity: .25; transition: opacity .25s; }
@@ -65,12 +65,6 @@
       <span class="icon">🎵</span><span class="tag">리듬</span>
       <h2>NEON BEAT</h2>
       <p>괴물이 던지는 폭탄을 D·F·J·K로 박자 맞춰 쳐내요. 4개 꾸러미, 12곡!</p>
-      <span class="play">PLAY ▶</span>
-    </a>
-    <a class="card" id="game-survivor" href="neon-survivor/index.html" style="--c:#3fffb0">
-      <span class="icon">⚔️</span><span class="tag">서바이벌</span>
-      <h2>네온 서바이버</h2>
-      <p>몰려오는 적들 사이에서 끝까지 살아남아요.</p>
       <span class="play">PLAY ▶</span>
     </a>
     <a class="card" id="game-dash" href="geometry-dash/index.html" style="--c:#ffd34d">
