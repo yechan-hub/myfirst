@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON BEAT — 브라우저 리듬 게임</title>
+  <meta name="description" content="네온 스타일의 4키 리듬 게임. D F J K 키로 떨어지는 노트를 박자에 맞춰 쳐보세요!" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=7" />
+</head>
+<body>
+  <div class="bg-glow"></div>
+  <main id="app">
+    <section id="menu" class="screen active">
+      <h1 class="logo">NEON<span>BEAT</span></h1>
+      <p class="subtitle">박자에 맞춰 <kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd> 를 눌러라!</p>
+      <h2 class="section-title">SELECT PACK</h2>
+      <div id="pack-list" class="pack-list"></div>
+      <h2 class="section-title" id="pack-title">SONGS</h2>
+      <div id="song-list" class="song-list"></div>
+      <button id="start-btn" class="primary-btn">▶ START</button>
+      <p class="best">곡 클릭 = 미리듣기 · 더블클릭 / Enter = 시작</p>
+    </section>
+
+    <section id="game" class="screen">
+      <div class="hud">
+        <div><label>SCORE</label><div id="score">0</div></div>
+        <div class="progress"><div id="progress-bar"></div></div>
+        <div class="right"><label>ACC</label><div id="acc">100.00%</div></div>
+      </div>
+      <div class="stage">
+        <canvas id="canvas" width="480" height="720"></canvas>
+        <div id="judge" class="judge"></div>
+        <div id="combo" class="combo"></div>
+      </div>
+      <button id="exit-btn" class="exit-btn" title="게임 나가기">✕ 나가기</button>
+      <p class="hint">ESC: 일시정지</p>
+    </section>
+
+    <section id="result" class="screen">
+      <h2 id="rank" class="rank">S</h2>
+      <div class="result-score" id="final-score">0</div>
+      <div class="stats">
+        <div class="perfect">PERFECT<b id="r-perfect">0</b></div>
+        <div class="great">GREAT<b id="r-great">0</b></div>
+        <div class="good">GOOD<b id="r-good">0</b></div>
+        <div class="miss">MISS<b id="r-miss">0</b></div>
+        <div>MAX COMBO<b id="r-combo">0</b></div>
+        <div>ACCURACY<b id="r-acc">0%</b></div>
+      </div>
+      <p id="new-best" class="new-best hidden">★ NEW BEST ★</p>
+      <button id="retry-btn" class="primary-btn">↻ RETRY</button>
+      <button id="menu-btn" class="ghost-btn">MENU</button>
+    </section>
+
+    <div id="pause" class="overlay hidden">
+      <h2>PAUSED</h2>
+      <button id="resume-btn" class="primary-btn">RESUME</button>
+      <button id="quit-btn" class="ghost-btn">QUIT</button>
+    </div>
+  </main>
+  <script src="game.js?v=7"></script>
+<a href="../arcade.html" id="arcade-home" title="게임 꾸러미로" style="position:fixed;top:16px;right:16px;z-index:9999;padding:9px 16px;border-radius:999px;background:rgba(20,10,40,.8);border:1px solid #a46bff;color:#e6d9ff;font:700 14px sans-serif;text-decoration:none;backdrop-filter:blur(6px)">🏠 게임 꾸러미</a>
+</body>
+</html>
