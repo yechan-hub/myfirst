@@ -160,7 +160,7 @@ const LEVELS = [
     l.breakable(96, 8, 1, 4); l.solid(97, 7, 1, 5); l.coin(6, 97);
     l.turret(105, -1, GROUND - 1, 1.4); l.enemy(101);
     l.power(39, 3, 'jump3');
-    l.power(16, 9, 'fire'); l.charger(40); l.thwomp(17, 6); l.wind(56, 3, 2, 9);
+    l.power(16, 9, 'fire'); l.charger(40); l.thwomp(17, 6); l.wind(59, 3, 2, 9);
     l.goal(107);
   })},
   { name: '심연의 탑', hue: 320, data: () => makeLevel(124, l => {
@@ -369,12 +369,13 @@ function storeProgress(key, value) {
 }
 function saveGame(next = false) {
   if (practice) return;
+  const freshStage = next || state === 'over';
   const saved = {
-    stage: levelIdx + Number(next), abil: [...abilities], lives, totalTime, totalCoins,
-    weapon: curWeapon(), elapsed: next ? 0 : time,
-    flag: next ? -1 : L.checks.findIndex(c => c.on && c.tx === L.spawn.x),
-    coins: next ? [] : L.coins.flatMap((c,i) => c.got ? [i] : []),
-    rescued: !next && L.rescued,
+    stage: levelIdx + Number(next), abil: [...abilities], lives: state === 'over' ? 3 : lives, totalTime, totalCoins,
+    weapon: curWeapon(), elapsed: freshStage ? 0 : time,
+    flag: freshStage ? -1 : L.checks.findIndex(c => c.on && c.tx === L.spawn.x),
+    coins: freshStage ? [] : L.coins.flatMap((c,i) => c.got ? [i] : []),
+    rescued: !freshStage && L.rescued,
   };
   storeProgress(SAVE_KEY, JSON.stringify(saved));
 }
@@ -386,11 +387,13 @@ function loadSave() {
     return sv;
   } catch { return null; }
 }
-function newPlayer() {
+function newPlayer(protectedSpawn = false) {
+  const floor = tileAt(L.spawn.x, L.spawn.y + 1);
   return {
     x: L.spawn.x * T + 7, y: L.spawn.y * T + 6, w: 26, h: STAND_H, vx: 0, vy: 0,
-    onGround: false, coyote: 0, buffer: 0, jumps: maxJumps(), face: 1, ride: null,
-    dash: 0, dashCd: 0, dashLeft: maxDash(), inv: 0, shield: has('shield'), shieldCd: 0, sx: 1, sy: 1, trail: [],
+    onGround: isSolid(floor) || isPlat(floor), coyote: 0, buffer: 0, jumps: maxJumps(), face: 1, ride: null,
+    dash: 0, dashCd: 0, dashLeft: maxDash(), inv: protectedSpawn ? 1.6 : 0, protectedSpawn,
+    shield: has('shield'), shieldCd: 0, sx: 1, sy: 1, trail: [],
     pound: 0, windup: 0, crouch: false, stride: 0, gliding: false, wallLock: 0,
   };
 }
@@ -409,8 +412,7 @@ function loadLevel(i, saved = null) {
     for (const c of L.checks) c.on = c.tx <= flag.tx;
   }
   if (Array.isArray(saved?.coins)) for (const n of saved.coins) if (L.coins[n]) L.coins[n].got = true;
-  player = newPlayer();
-  if (saved?.flag >= 0) player.inv = 1.6;
+  player = newPlayer(Boolean(L.checks[saved?.flag]));
   particles = []; rings = []; shots = []; time = Number(saved?.elapsed) || 0;
   banner = null; shake = fireCd = focusLeft = focusCooldown = worldTime = 0;
   blinkA = true;
@@ -437,6 +439,7 @@ function updateMeters() {
   const w = curWeapon();
   const status = [];
   if (w) status.push(ABIL[w].icon + ' ' + ABIL[w].name);
+  if (player.protectedSpawn) status.push('부활 보호');
   if (has('rescue') && !L.rescued) status.push('깃털');
   if (has('focus')) status.push(focusLeft>0 ? '집중 '+focusLeft.toFixed(1) : focusCooldown>0 ? 'E '+Math.ceil(focusCooldown)+'초' : 'E 집중');
   if (!savedOK) status.push('저장 불가');
@@ -450,12 +453,14 @@ function clearInput() {
 }
 function toPlay() {
   clearInput(); state = 'play';
+  $('btn-pause').disabled = false;
   $('message').classList.add('hidden');
   $('touch').classList.remove('hidden');
   document.activeElement?.blur();
 }
 function showMessage(title, body, btn, action) {
   clearInput();
+  $('btn-pause').disabled = true;
   $('touch').classList.add('hidden');
   $('msg-title').textContent = title;
   $('msg-body').innerHTML = body;
@@ -499,8 +504,12 @@ function startGame(fresh, practiceIndex = null) {
   loadLevel(practiceIndex ?? sv?.stage ?? 0, sv);
   toPlay(); beep(523,.1,'triangle');
 }
+function setPanelOpen(open) {
+  $('library').classList.toggle('hidden', !open);
+  for (const id of ['title', 'nav', 'message']) $(id).toggleAttribute('inert', open);
+}
 function closePanel() {
-  $('library').classList.add('hidden');
+  setPanelOpen(false);
   (state==='title' ? $('btn-start') : $('btn-next')).focus({preventScroll:true});
 }
 function showPanel(stages) {
@@ -524,7 +533,7 @@ function showPanel(stages) {
       list.append(row);
     }
   }
-  $('library').classList.remove('hidden');
+  setPanelOpen(true);
   list.scrollTop=0; $('btn-close').focus({preventScroll:true});
 }
 $('btn-start').onclick=()=>startGame(false);
@@ -573,8 +582,7 @@ function burst(x, y, color, n = 12, spd = 220, life = 0.6, size = 3) {
 }
 
 function respawn() {
-  player = newPlayer();
-  player.inv = 1.6;
+  player = newPlayer(true);
   L.bullets = []; shots = []; focusLeft = 0;
   snapCamera(); updateHud(); saveGame();
 }
@@ -602,7 +610,7 @@ function hurt(force) {
     showMessage('GAME OVER', `${LEVELS[levelIdx].name}에서 빛이 꺼졌습니다…`, '다시 도전', () => {
       lives = 3; loadLevel(levelIdx); toPlay();
     });
-    lives = 3; saveGame();
+    saveGame();
     return;
   }
   respawn();
@@ -713,7 +721,13 @@ function update(dt) {
   p.gliding = false;
   if (hit('Space', 'ArrowUp', 'KeyW', 'KeyZ')) p.buffer = 0.13;
   else p.buffer -= dt;
-  p.coyote -= dt; p.dashCd -= dt; p.inv -= dt; p.springT = (p.springT || 0) - dt;
+  // Don't spend the respawn grace period while waiting at a flag under turret fire.
+  if (p.protectedSpawn && (!p.onGround || dir || sDown || down('Space','ArrowUp','KeyW','KeyZ','KeyC','KeyJ') ||
+      hit('Space','ArrowUp','KeyW','KeyZ','ShiftLeft','ShiftRight','KeyX','KeyC','KeyJ','KeyE'))) {
+    p.protectedSpawn = false;
+  }
+  if (!p.protectedSpawn) p.inv -= dt;
+  p.coyote -= dt; p.dashCd -= dt; p.springT = (p.springT || 0) - dt;
 
   // 앉기 (땅에서 S)
   if (p.onGround && !p.pound) setCrouch(p, sDown);
@@ -738,7 +752,7 @@ function update(dt) {
   const owned = ownedWeapons();
   if (owned.length) {
     if (hit('KeyQ')) { weaponIdx = (weaponIdx + 1) % owned.length; sfx.windup(); updateHud(); }
-    if (down('KeyC', 'KeyJ') && fireCd <= 0) fireWeapon(p, curWeapon());
+    if (fireCd <= 0 && (down('KeyC', 'KeyJ') || hit('KeyC', 'KeyJ'))) fireWeapon(p, curWeapon());
   }
 
   if (p.pound) {
@@ -804,6 +818,8 @@ function update(dt) {
   const prevBottom = p.y + p.h - (p.ride ? p.ride.vy : 0);
   const landingSpeed = p.vy;
   p.y += p.vy * dt;
+  // Keep even a boosted spring jump on screen, below the status bar.
+  if (p.y < 56 && p.vy < 0) { p.y = 56; p.vy = 0; p.springT = 0; }
   const wasGround = p.onGround;
   p.onGround = false; p.ride = null;
   // springs: 땅 충돌보다 먼저 검사 (안 그러면 땅에 먼저 닿아 속도가 0이 됨)
@@ -881,7 +897,8 @@ function update(dt) {
   }
   // checkpoints
   for (const c of L.checks) {
-    if (!c.on && Math.abs(p.x + 13 - (c.tx * T + 20)) < 24 && p.y + p.h > c.ty * T - 20) {
+    // Spring jumps and gliding can carry the player far above the flag.
+    if (!c.on && Math.abs(p.x + 13 - (c.tx * T + 20)) < 24 && p.y < (c.ty + 1) * T) {
       if(c.tx<=L.spawn.x) continue;
       c.on = true; L.spawn = { x: c.tx, y: c.ty }; L.rescued=false; sfx.check(); saveGame();
       burst(c.tx * T + 20, c.ty * T, '#3fffb0', 30, 260, 0.8, 3);
@@ -976,16 +993,23 @@ function update(dt) {
   // 상승 바람
   for (const w of L.winds) if (overlap(p, w)) { p.vy = Math.max(-560, p.vy - 3600 * dt); if (p.pound) p.pound = 0; }
   // 포탈
-  p.warpCd = (p.warpCd || 0) - dt;
-  if (p.warpCd <= 0) for (const q of L.portals) {
+  // A parked player must leave the receiving gate before it can trigger again.
+  if (p.arrival && Math.hypot(p.x+p.w/2-p.arrival.x, p.y+p.h/2-p.arrival.y) > 32) {
+    p.arrival = null;
+  }
+  if (!p.arrival) for (const q of L.portals) {
     const pcx = p.x + p.w / 2, pcy = p.y + p.h / 2;
     let to = null;
     if (Math.hypot(pcx - q.ax, pcy - q.ay) < 26) to = [q.bx, q.by];
     else if (Math.hypot(pcx - q.bx, pcy - q.by) < 26) to = [q.ax, q.ay];
     if (to) {
       burst(pcx, pcy, '#ffb347', 24, 260, 0.6, 3);
-      p.x = to[0] - p.w / 2; p.y = to[1] - p.h / 2; p.vx = 0; p.vy = 0; p.warpCd = 0.9;
-      p.ride=null; snapCamera(); sfx.warp(); burst(to[0], to[1], '#5fc8ff', 24, 260, 0.6, 3); break;
+      p.arrival = { x: to[0], y: to[1] };
+      p.x = to[0] - p.w / 2; p.y = to[1] - p.h / 2;
+      p.vx = p.vy = p.dash = p.pound = p.coyote = p.windup = p.springT = 0;
+      p.onGround = p.gliding = false;
+      p.ride=null; snapCamera(); sfx.warp(); burst(to[0], to[1], '#5fc8ff', 24, 260, 0.6, 3);
+      return;
     }
   }
   // bullets
@@ -1479,8 +1503,7 @@ function roundRect(x, y, w, h, r) {
 // Fixed simulation step keeps jump range, platform contacts and dash distance frame-rate independent.
 const STEP = 1/120;
 let last = performance.now(), lag = 0;
-function loop(now) {
-  const dt = Math.max(0, Math.min(.1, (now-last)/1000)); last = now;
+function advance(dt) {
   if (state==='play') {
     lag+=dt;
     while (lag>=STEP && state==='play') {
@@ -1501,6 +1524,10 @@ function loop(now) {
       }
     }
   }
+}
+function loop(now) {
+  const dt = Math.max(0, Math.min(.1, (now-last)/1000)); last = now;
+  advance(dt);
   render();
   requestAnimationFrame(loop);
 }
