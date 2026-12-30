@@ -54,23 +54,6 @@
 }
 #panel-list #btn-equip:hover{background:#ffefbd}
 
-/* One action in the free top-left slot on touchscreens. It also works with a mouse. */
-#touch #job-skill{
-  grid-area:1/1;white-space:nowrap;font-variant-numeric:tabular-nums;
-  color:var(--job-color);border:1.5px solid var(--job-color);background:#08202ce6
-}
-#touch #job-skill[data-status=active],#touch #job-skill.active{background:var(--job-color);color:#092433}
-#touch #job-skill[data-status=charging]{color:#cee0e5;background:#142636cc;border-color:#85979d}
-#job-skill kbd,#skill-name{display:none}
-@media (min-width:901px) and (not (any-pointer:coarse)){
-  #touch{display:flex;inset:auto 2cqw 2cqw auto}
-  #touch div:first-child,#touch button:not(#job-skill){display:none}
-  #touch div:last-child{display:flex}
-  #touch #job-skill{height:auto;min-height:3.65cqw;gap:.6em;font-size:clamp(13px,1.3cqw,20px);padding:.5em 1em;border-radius:9px}
-  #job-skill kbd,#skill-name{display:block}
-  #job-skill[data-status=ready] #skill-clock{display:none}
-  #job-skill[data-status=active] kbd{color:var(--job-color);background:#0b2c38}
-}
 @media (orientation:portrait) {
   /* The portrait title only fills the upper portion. Anchor to the screen
      instead so the job control clears the extra row shown for a saved run. */

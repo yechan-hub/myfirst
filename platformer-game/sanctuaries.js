@@ -47,6 +47,7 @@ function strikeGuardian(b, damage, ignoreFlash=false) {
   burst(b.x+26,b.y+66,'#ffcd79',10,160,.35,3);
   if (b.hp) return;
   resetArena(b);
+  gainJobXP(45);
   shake=12;
   burst(b.x+b.w/2,b.y+70,'#ffe2a2',90,330,1.25,5);
   sfx.win();
@@ -77,7 +78,7 @@ function updateArena(b,p,dt,worldDt) {
   if(overlap(p,b)) {
     if(p.dash>0 || (p.vy>0 && p.y+p.h<=b.y+24)) {
       const diving=p.pound;
-      strikeGuardian(b,(diving?3:2)*(has('lion')?2:1));
+      strikeGuardian(b,(diving?3:2)*(has('lion')?2:1)+(trait('knight',2)?2:0));
       p.dash=p.pound=p.windup=0;
       p.vy=-670; p.vx=p.x<b.x?-310:310; p.wallLock=.16;
       p.jumps=maxJumps(); p.dashLeft=maxDash();

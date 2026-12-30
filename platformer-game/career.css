@@ -1,0 +1,159 @@
+/* Roster and the two-stage advancement screen */
+#panel-list .job-roster button small{position:absolute;top:.6em;left:.65em;font-size:.72em;font-weight:650;letter-spacing:.01em;color:#ffe4a4;text-shadow:0 1px 4px #122}
+#panel-list .job-details h3{border:0;padding-bottom:0}
+.job-actions,.xp-row{display:flex;align-items:center;gap:.6em}
+.xp-row{margin:.5em 0;line-height:1.3;white-space:nowrap;font-size:.92em;color:var(--job-color)}
+.xp-row i,#career-meter i{display:block;height:6px;background:#071522;border-radius:8px;flex:1;overflow:hidden}
+.xp-row i b,#career-meter i b{display:block;height:100%;background:linear-gradient(90deg,#47b6a6,var(--job-color));border-radius:inherit}
+.xp-row small{font-size:.9em;color:#d1e7e5;letter-spacing:.01em}
+#panel-list .job-actions button{display:block;text-align:center;white-space:nowrap;padding:.72em .35em;font-size:.94em}
+#panel-list .job-actions #btn-equip{flex:1;font-size:1em}
+#panel-list #btn-career{min-height:42px;background:#061c299c;border:1px solid #bedaee4f;color:var(--job-color);padding:.72em .86em}
+#panel-list #btn-career:hover,#panel-list #back-jobs:hover{background:#2c4753}
+#panel-list #btn-career.promotable{border-color:#ffd788;color:#ffdf96;background:#4b4028}
+#library .pane:has(.career){
+  width:min(88cqw,1320px);height:min(52cqw,94dvh,810px);max-height:94dvh;padding:min(1.85cqw,29px) min(2.5cqw,40px);
+  border-color:#e4be7794;background:radial-gradient(ellipse at top left,#1c4650,#0b2531 62%,#081c28)
+}
+#library .pane:has(.career) h2{color:#ffe1a1}
+#library .pane:has(.career) #panel-note{margin:.3em 0 .85em;color:#c0dfe0;font-size:clamp(12px,1.3cqw,20px)}
+#panel-list.career{
+  flex:1;grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:minmax(0,1fr);
+  gap:min(2.3cqw,34px);overflow:hidden;padding:0;min-height:0;font-size:clamp(12px,1.34cqw,20px)
+}
+.career-path{display:flex;flex-direction:column;min-height:0}
+.career-path header{display:flex;align-items:center;justify-content:space-between}
+.career-path strong{font-size:.92em;color:var(--job-color)}
+#panel-list #back-jobs{font-size:.93em;line-height:1.35;padding:.34em .75em;min-height:0;color:#ffe8b3;border-color:#ffedbb44;outline-offset:-3px}
+.career-path .xp-row{margin:.8em 0}
+.rank-path{flex:1;min-height:0;display:grid;grid-template-rows:repeat(3,minmax(0,1fr));gap:.55em}
+.rank{
+  border-radius:10px;border:1px solid #ffe3a324;
+  display:flex;align-items:center;min-height:0;background:linear-gradient(120deg,#27506366,#1e3b49aa)
+}
+.rank.current{border-color:var(--job-color);background:linear-gradient(110deg,color-mix(in srgb,var(--job-color) 23%,#0b242f),#0d2733)}
+.rank canvas{width:44%;object-fit:contain;touch-action:pan-y}
+.rank h4{font-size:1.22em;line-height:1.4;color:#ffe5ac}
+.rank small{font-weight:600;font-size:.9em;color:#b6d2d5}
+.rank.current small{color:var(--job-color)}
+.rank.future h4{color:#e3edec}
+#panel-list #btn-promote{
+  flex:none;margin-top:.65em;background:linear-gradient(#ffebad,#edb660);border:1px solid #ffdb8b;
+  color:#072232;font-weight:800;text-align:center;padding:.5em .2em;font-size:1.06em;outline-offset:-4px;min-height:0
+}
+#panel-list #btn-promote:disabled{color:#edd9ae;background:#ffdc9810;border-color:#ffdc983b;cursor:default}
+#panel-list #btn-promote:enabled:hover{background:#fff1bf}
+@media(prefers-reduced-motion:no-preference){
+  .promoted .rank.current{animation:ascend 1s ease-out}
+  @keyframes ascend{from{box-shadow:inset 0 0 55px #fff8c7;filter:brightness(1.9)}to{box-shadow:inset 0 0 0 transparent}}
+}
+.skill-rows{overflow-y:auto;min-height:0;overscroll-behavior:contain;padding-right:5px;scrollbar-color:#d2ad6c #0a202a;outline-offset:-3px;position:relative}
+.skill-row{display:flex;align-items:center;gap:.95em;padding:.83em;background:#7bd8bf0b;border:1px solid #a6e8d937;border-radius:9px}
+.skill-row+.skill-row{margin-top:.6em}
+.skill-symbol{flex:none;display:grid;place-items:center;width:3.65em;height:3.65em;background:#071c28;border:1px solid #f8da952b;border-radius:50%;color:var(--job-color)}
+.skill-symbol canvas{width:90%;height:90%;touch-action:pan-y}
+.skill-row.locked{background:#081c2855;border-color:#d2d2bd22}
+.skill-row.locked .skill-symbol{filter:saturate(.65)}
+.skill-row div:last-child{flex:1;min-width:0}
+.skill-row h4{display:flex;gap:.52em;align-items:center;font-size:1.06em;color:#ffe2a4;line-height:1.5}
+.skill-row kbd{font:700 .81em/1.6 system-ui;min-width:1.7em;background:#183f47;color:#a8f8e1;border-radius:4px;padding:0 .24em;text-align:center}
+.skill-row h4 small{color:var(--job-color);font-size:.8em;margin-left:auto}
+.skill-row.locked h4 small{color:#e2cb98}
+.skill-row em{font-size:.76em;font-style:normal;color:#a2bdbf;font-weight:500}
+#panel-list .skill-row p{font-size:.95em;line-height:1.5;margin:.24em 0 0;word-break:keep-all;overflow-wrap:anywhere}
+@media(orientation:portrait) {
+  #library .pane:has(.career){height:92dvh;width:94cqw;padding:3.6cqw;gap:1dvh}
+  #library .pane:has(.career) #panel-note{font-size:12px;line-height:1.45;margin:0}
+  #panel-list.career{display:flex;flex-direction:column;gap:1.3dvh;font-size:clamp(12px,3.43cqw,18px)}
+  .career-path{flex:none}
+  .career-path .xp-row{margin:.58em 0}
+  .rank-path{flex:none;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto;gap:1.3cqw}
+  .rank{display:block;text-align:center;padding:.2em 0 .56em}
+  .rank canvas{width:100%;height:min(18cqw,10.5dvh)}
+  .rank small{font-size:.82em}
+  .rank h4{font-size:.98em;line-height:1.55}
+  .skill-row{padding:.65em;gap:.55em}
+  .skill-rows{padding-right:2px;flex:1}
+  .skill-row h4{font-size:1em;gap:.35em;flex-wrap:wrap}
+  .skill-symbol{width:3em;height:3em}
+  .job-details h4{margin-top:.4em}
+  .job-roster{min-height:min(55cqw,29dvh)}
+  #panel-list .job-roster button small{top:.35em;left:.45em}
+  #title #btn-new{text-shadow:0 1px 4px #041522,0 0 9px #041522}
+}
+@media(max-height:660px) and (orientation:portrait){
+  #library .pane:has(.career) #panel-note{display:none}
+  .job-details{gap:1.1dvh}
+}
+@media(max-height:505px) and (orientation:landscape){
+  #message .compact{width:min(76cqw,540px);max-height:54cqw;padding:1.4cqw 2cqw}
+  #message .compact .ornament{display:none}
+  #message .compact p{margin:.6em 0;font-size:clamp(11px,1.65cqw,14px);line-height:1.35}
+  #library .pane:has(.career){width:94cqw;padding:1.1cqw 2cqw}
+  #library .pane:has(.career) #panel-note{display:none}
+  #panel-list.career{font-size:clamp(11px,1.6cqw,14px);padding-top:.5cqw;gap:1.6cqw}
+  #panel-list #btn-promote{margin-top:.4em}
+  .rank-path{gap:.3em}
+  .career-path .xp-row{margin:.45em 0}
+  #panel-list .job-actions button{min-height:36px}
+  .skill-symbol{width:3em;height:3em}
+  .skill-row{padding:.65em}
+  .skill-row h4{font-size:1em}
+  .job-details h4{margin-top:.28em}
+  #panel-list .job-actions #btn-equip{min-height:36px}
+}
+
+/* The meter doubles as a pause-and-inspect control. */
+#career-meter{
+  position:absolute;left:2cqw;bottom:2cqw;z-index:2;display:grid;grid-template-columns:auto 1fr;
+  column-gap:.92em;row-gap:.33em;align-items:center;min-width:12em;padding:.65em 1em;
+  background:#061f2de8;border:1px solid #eae1bd4a;border-radius:10px;font-size:clamp(12px,1.18cqw,18px);
+  color:#f7e8bd;font-weight:700;font-variant-numeric:tabular-nums
+}
+#career-xp{font-weight:550;font-size:.91em;text-align:right;color:var(--job-color)}
+#career-meter i{grid-column:1/-1;height:4px}
+#career-meter.promotable,#career-meter:hover{border-color:#ffd489}
+#career-meter.promotable #career-xp{color:#ffda79}
+#career-toast{
+  position:absolute;z-index:2;top:26%;left:50%;transform:translateX(-50%);white-space:nowrap;
+  padding:.5em 1.1em;background:linear-gradient(90deg,#091e2bd6,#163e48,#091e2bd6);
+  color:#ffe39d;border-block:1px solid #d3b683;pointer-events:none;border-radius:6px;
+  font-size:clamp(11px,1.45cqw,22px);font-weight:700
+}
+#touch .movement [data-key=ArrowLeft]{grid-area:2/1}
+#touch .movement [data-key=ArrowRight]{grid-area:2/2}
+#touch .movement [data-key=KeyS]{grid-area:2/3}
+#touch .movement [data-key=KeyG]{grid-area:1/1}
+#touch .movement [data-key=KeyR]{grid-area:1/2}
+#touch .movement [data-key=KeyV]{grid-area:1/3}
+#touch #job-skill{grid-area:1/1}
+#touch div .job-action{
+  display:flex;align-items:center;justify-content:center;position:relative;
+  border:1.5px solid var(--job-color);background:#09212de6;font:700 clamp(11px,1.5cqw,18px) system-ui;
+  color:#fdf1ce;font-variant-numeric:tabular-nums;white-space:nowrap
+}
+#touch .job-action canvas{width:74%;height:74%;pointer-events:none}
+.job-action kbd,.job-action span{pointer-events:none}
+.job-action kbd{position:absolute;top:-.28em;left:-.19em;padding:.02em .28em;font:bold .83em/1.3 system-ui;background:var(--job-color);color:#0e2131;border-radius:4px}
+#skill-name,.job-action span:empty{display:none}
+.job-action span:last-child:not(:empty){position:absolute;inset:0;display:grid;place-items:center;border-radius:inherit;background:#041325a6;text-shadow:0 1px 4px #051725}
+#touch div .job-action[data-status=active],#touch div .job-action.active{box-shadow:0 0 11px var(--job-color),inset 0 0 10px var(--job-color)}
+#touch div .job-action[data-status=charging]{border-color:#84999d}
+#touch div .job-action[data-status=charging] canvas{filter:saturate(.45)}
+@media (min-width:901px) and (not (any-pointer:coarse)){
+  #touch{display:flex;gap:.85cqw;flex-direction:row-reverse;inset:auto 2cqw 2cqw auto}
+  #touch div{display:flex;gap:.85cqw}
+  #touch button:not(.job-action){display:none}
+  #touch div .job-action{width:clamp(46px,4.9cqw,74px);height:clamp(46px,4.9cqw,74px);border-radius:12px}
+  #touch div .job-action:hover{background:#215253}
+}
+@media(any-pointer:coarse),(max-width:900px){
+  #career-meter{left:auto;bottom:auto;right:2cqw;top:calc(53px + max(1.5cqw,env(safe-area-inset-top)));font-size:11px;min-width:0;gap:.31em .5em;padding:.4em .6em}
+  #career-meter:not(.promotable) #career-xp{display:none}
+  #career-meter{grid-template-columns:auto;min-width:60px}
+  #career-meter.promotable{grid-template-columns:auto auto}
+}
+@media(orientation:portrait){
+  #career-meter{top:calc(max(env(safe-area-inset-top),47% - 28.125cqw - 100px) + 51px)}
+  #career-toast{top:calc(47% - 28.125cqw + 2cqw)}
+}
