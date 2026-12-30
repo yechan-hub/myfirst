@@ -345,24 +345,24 @@ const STAND_H = 34, CROUCH_H = 20;
 // ---------- 능력 & 저장 ----------
 const ABIL = {
   ...relics,
-  magnet: { icon: '🧲', name: '자석', desc: '근처 별빛이 끌려와요' },
-  jump3:  { icon: '🪽', name: '트리플 점프', desc: '공중에서 2번 더 점프!' },
-  shield: { icon: '🛡️', name: '방패', desc: '공격을 한 번 막아줘요 (8초 뒤 다시 충전)' },
-  dash2:  { icon: '💨', name: '더블 대시', desc: '공중에서 대시 2번!' },
-  speed:  { icon: '👟', name: '번개 신발', desc: '더 빨리 달려요' },
-  mega:   { icon: '💥', name: '메가 내려찍기', desc: '충격파가 2배로 커져요' },
-  bolt:   { icon: '⚡', name: '번개 발사', desc: 'C키로 관통 번개! (Q: 무기 바꾸기)' },
-  fire:   { icon: '🔥', name: '불꽃탄', desc: 'C키로 통통 튀는 불덩이 발사' },
-  boomerang: { icon: '🪃', name: '부메랑', desc: 'C키로 던지면 적을 뚫고 돌아와요' },
-  ice:    { icon: '❄️', name: '얼음 화살', desc: '적을 얼려요. 언 적에 닿으면 산산조각!' },
-  star:   { icon: '🌟', name: '유도 별', desc: '별 3개가 적을 따라가요' },
-  blades: { icon: '🌀', name: '회전 칼날', desc: '칼날 2개가 몸 주위를 돌며 적을 베어요' },
-  glide: { icon: '🪶', name: '바람 날개', desc: '떨어질 때 점프를 누르고 있으면 천천히 활공해요' },
-  rebound: { icon: '🧗', name: '벽차기', desc: '벽에 붙어 점프하면 반대쪽으로 뛰어올라요' },
-  pulse: { icon: '💫', name: '파동 대시', desc: '대시를 시작할 때 주변의 적과 탄환을 날려요' },
-  rescue: { icon: '🪽', name: '수호 깃털', desc: '낙사할 때 목숨을 지켜요. 새 깃발에서 충전돼요' },
-  focus: { icon: '⌛', name: '시간 집중', desc: 'E로 3초간 적과 함정을 느리게 해요. 12초마다 사용해요' },
-  prism: { icon: '💎', name: '프리즘', desc: 'C로 세 방향으로 관통하는 빛을 쏴요' },
+  magnet: { name: '자석', desc: '근처 별빛이 끌려와요' },
+  jump3:  { name: '트리플 점프', desc: '공중에서 2번 더 점프!' },
+  shield: { name: '방패', desc: '공격을 한 번 막아줘요 (8초 뒤 다시 충전)' },
+  dash2:  { name: '더블 대시', desc: '공중에서 대시 2번!' },
+  speed:  { name: '번개 신발', desc: '더 빨리 달려요' },
+  mega:   { name: '메가 내려찍기', desc: '충격파가 2배로 커져요' },
+  bolt:   { name: '번개 발사', desc: 'C키로 관통 번개! (Q: 무기 바꾸기)' },
+  fire:   { name: '불꽃탄', desc: 'C키로 통통 튀는 불덩이 발사' },
+  boomerang: { name: '부메랑', desc: 'C키로 던지면 적을 뚫고 돌아와요' },
+  ice:    { name: '얼음 화살', desc: '적을 얼려요. 언 적에 닿으면 산산조각!' },
+  star:   { name: '유도 별', desc: '별 3개가 적을 따라가요' },
+  blades: { name: '회전 칼날', desc: '칼날 2개가 몸 주위를 돌며 적을 베어요' },
+  glide: { name: '바람 날개', desc: '떨어질 때 점프를 누르고 있으면 천천히 활공해요' },
+  rebound: { name: '벽차기', desc: '벽에 붙어 점프하면 반대쪽으로 뛰어올라요' },
+  pulse: { name: '파동 대시', desc: '대시를 시작할 때 주변의 적과 탄환을 날려요' },
+  rescue: { name: '수호 깃털', desc: '낙사할 때 목숨을 지켜요. 새 깃발에서 충전돼요' },
+  focus: { name: '시간 집중', desc: 'E로 3초간 적과 함정을 느리게 해요. 12초마다 사용해요' },
+  prism: { name: '프리즘', desc: 'C로 세 방향으로 관통하는 빛을 쏴요' },
 };
 let abilities = new Set();
 const has = k => abilities.has(k);
@@ -370,6 +370,7 @@ const maxDash = () => (has('dash2') ? 2 : 1);
 const maxJumps = () => (has('jump3') ? 2 : 1);
 let banner = null;
 const WEAPONS = ['bolt', 'fire', 'boomerang', 'ice', 'star', 'prism', 'sun', 'reed', 'moon', 'eclipse'];
+const abilityIndex = makeAbilityIndex(WEAPONS);
 let shots = [], weaponIdx = 0, fireCd = 0;
 const ownedWeapons = () => WEAPONS.filter(has);
 const curWeapon = () => { const o = ownedWeapons(); return o.length ? o[weaponIdx % o.length] : null; };
@@ -460,13 +461,22 @@ function setLabel(id,text) {
 function updateMeters() {
   const w = curWeapon();
   const status = [];
-  if (w) status.push(ABIL[w].icon + ' ' + ABIL[w].name);
+  if (w) status.push(ABIL[w].name);
   else if (L.boss?.active) status.push('제단의 활');
   if (player.protectedSpawn) status.push('부활 보호');
   if (has('rescue') && !L.rescued) status.push('깃털');
   if (has('focus') || has('hourglass')) status.push(focusLeft>0 ? '집중 '+focusLeft.toFixed(1) : focusCooldown>0 ? 'E '+Math.ceil(focusCooldown)+'초' : 'E 집중');
   if (!savedOK) status.push('저장 불가');
-  setLabel('hud-abil',status.join(' · '));
+  // Keep the same sprite while timers change.
+  const weapon = w || (L.boss?.active ? 'altar' : '');
+  const bar = $('hud-abil');
+  if ((bar.dataset.weapon || '') !== weapon) {
+    bar.dataset.weapon = weapon;
+    bar.querySelector('canvas')?.remove();
+    if (weapon) bar.prepend(abilityImage(weapon,80));
+  }
+  setLabel('hud-state',status.join(' · '));
+  bar.hidden = !status.length;
   setLabel('hud-time',time.toFixed(1)+'s');
   $('distance').style.width = Math.min(100,Math.max(0,(player.x+13)/L.goal.x*100)).toFixed(1)+'%';
 }
@@ -545,7 +555,7 @@ function closePanel() {
 }
 function showPanel(stages) {
   const list = $('panel-list'); list.replaceChildren();
-  list.className=stages?'stages':'';
+  list.className=stages?'stages':'skills';
   $('panel-name').textContent = stages ? '스테이지 연습' : '조작과 능력';
   const touch = window.matchMedia?.('(any-pointer: coarse), (max-width: 900px)').matches;
   $('panel-note').textContent = stages ? '원하는 구간을 골라 연습하세요. 이전 구간의 능력이 주어지며 본편 기록은 유지됩니다.' :
@@ -561,12 +571,7 @@ function showPanel(stages) {
       list.append(btn);
     });
   } else {
-    const known = state==='title' ? new Set(loadSave()?.abil) : abilities;
-    for (const [key,a] of Object.entries(ABIL)) {
-      const row=document.createElement('div'); row.className='entry'+(known.has(key)?' owned':'');
-      row.innerHTML=a.icon+' '+a.name+(known.has(key)?' ✓':'')+'<small>'+a.desc+'</small>';
-      list.append(row);
-    }
+    list.append(abilityBook());
   }
   setPanelOpen(true);
   list.scrollTop=0; $('btn-close').focus({preventScroll:true});
@@ -661,7 +666,7 @@ function hurt(force) {
     L.rescued = true;
     respawn();
     sfx.warp();
-    banner={ icon:ABIL.rescue.icon, title:'수호 깃털 발동', sub:'목숨을 지켰어요. 다음 깃발에서 다시 충전됩니다.', t:3 };
+    banner={ art:'rescue', title:'수호 깃털 발동', sub:'목숨을 지켰어요. 다음 깃발에서 다시 충전됩니다.', t:3 };
     burst(player.x+13,player.y+16,'#fdf6cd',28);
     return;
   }
@@ -673,7 +678,7 @@ function hurt(force) {
   }
   if (lives===1 && has('lastlight') && !L.lastLightUsed) {
     L.lastLightUsed=true; respawn(); sfx.warp();
-    banner={icon:relics.lastlight.icon,title:'불멸의 등불',sub:'마지막 생명을 지켰어요.',t:3};
+    banner={art:'lastlight',title:'불멸의 등불',sub:'마지막 생명을 지켰어요.',t:3};
     return;
   }
   lives--; sfx.hurt(); shake = 14;
@@ -960,7 +965,7 @@ function update(dt) {
       if (q.type === 'shield') p.shield = true;
       if (WEAPONS.includes(q.type)) weaponIdx=ownedWeapons().indexOf(q.type);
       p.jumps = maxJumps(); p.dashLeft = maxDash();
-      banner = { icon: ABIL[q.type].icon, title: ABIL[q.type].name + ' 획득!', sub: ABIL[q.type].desc, t: 3 };
+      banner = { art: q.type, title: ABIL[q.type].name + ' 획득!', sub: ABIL[q.type].desc, t: 3 };
       sfx.win(); shake = 8; burst(q.x, q.y, '#ffe27a', 50, 380, 1, 4);
       updateHud(); saveGame();
     }
@@ -1554,14 +1559,21 @@ function render() {
     if (q.got || q.x < cam.x-50 || q.x>cam.x+W+50) continue;
     const bob = Math.sin(gameTime * 3 + q.x) * 5;
     ctx.save();
-    const glow = ctx.createRadialGradient(q.x, q.y + bob, 2, q.x, q.y + bob, 34);
-    glow.addColorStop(0, '#ffffffcc'); glow.addColorStop(0.4, `hsla(${(gameTime * 90) % 360},100%,70%,.6)`); glow.addColorStop(1, '#0000');
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(q.x, q.y + bob, 34, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = `hsl(${(gameTime * 90) % 360},100%,75%)`; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(q.x, q.y + bob, 18, gameTime * 3, gameTime * 3 + Math.PI * 1.5); ctx.stroke();
-    ctx.font = '22px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(ABIL[q.type].icon, q.x, q.y + bob + 1);
-    ctx.textBaseline = 'alphabetic';
+    ctx.translate(q.x, q.y + bob);
+    const hue = abilityColors[q.type];
+    const glow = ctx.createRadialGradient(0,0,17,0,0,36);
+    glow.addColorStop(0,hue+'cc'); glow.addColorStop(1,hue+'00');
+    ctx.fillStyle=glow; ctx.fillRect(-36,-36,72,72);
+    ctx.fillStyle='#0d2439'; ctx.strokeStyle=hue; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.arc(0,0,20,0,Math.PI*2); ctx.fill(); ctx.stroke();
+    drawAbility(ctx,q.type,0,0,39);
+    ctx.rotate(gameTime*1.45);
+    ctx.strokeStyle='#ffdf9e'; ctx.lineWidth=1.4;
+    for(let side=0;side<2;side++) {
+      ctx.rotate(Math.PI);
+      ctx.beginPath(); ctx.arc(0,0,23,0,2.22); ctx.stroke();
+      ctx.fillStyle='#fff4c4'; ctx.fillRect(21,-2,4,4);
+    }
     ctx.restore();
   }
 
@@ -1582,7 +1594,7 @@ function render() {
     ctx.fillStyle = 'rgba(6,29,39,.9)'; roundRect(W / 2 - 221, 63, 442, 65, 11); ctx.fill();
     ctx.strokeStyle = '#ffe29e9c'; ctx.lineWidth = 1; ctx.stroke();
     ctx.textAlign = 'center';
-    ctx.font = '30px sans-serif'; ctx.fillText(banner.icon, W / 2-186, 105);
+    drawAbility(ctx, banner.art, W / 2-187, 95, 54);
     ctx.fillStyle = '#ffe27a'; ctx.font = '700 20px system-ui'; ctx.fillText(banner.title, W / 2+18, 89);
     ctx.fillStyle = '#e6d9ff'; ctx.font = '500 15px system-ui'; ctx.fillText(banner.sub, W / 2+18, 114, 370);
     ctx.restore();

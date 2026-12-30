@@ -24,6 +24,7 @@ function showAtlas(initial=0) {
     {title:'몬스터', entries:monsters.types.map(type=>({type,...monsters.info(type)}))},
     {title:'수호자', entries:guardians.list},
     {title:'장치', entries:Object.entries(deviceInfo).map(([type,[name,tip]])=>({type,name,tip}))},
+    {title:'능력', entries:abilityIndex},
   ];
   function portrait(art,section,entry,i) {
     const c = art.getContext('2d');
@@ -52,6 +53,12 @@ function showAtlas(initial=0) {
     }
     panel.setAttribute('aria-labelledby',tabs.children[index].id);
     panel.replaceChildren();
+    panel.classList.toggle('has-skills',index===3);
+    panel.scrollTop = 0;
+    if (index===3) {
+      panel.append(abilityBook());
+      return;
+    }
     const section = sections[index];
     section.entries.forEach((entry,i)=>{
       const card = node('article',panel);
@@ -71,7 +78,6 @@ function showAtlas(initial=0) {
       }
       portrait(art,index,entry,i);
     });
-    panel.scrollTop = 0;
   }
   sections.forEach(({title,entries},i)=>{
     const tab = node('button',tabs,title);
@@ -146,4 +152,72 @@ function showAtlas(initial=0) {
         path('M-10 18L0 26L10 18M-26 -18V-29M24 -12V-22',null,fire,3);
     }
   }
+}
+
+// Avoid generating all 50 stages when a player opens the library. The stage
+// regression test checks these first sightings against the actual game maps.
+function makeAbilityIndex(weapons) {
+  const first = {
+    glide:1, bolt:1, magnet:1, fire:2, jump3:2, shield:3, boomerang:3,
+    dash2:4, ice:4, blades:5, speed:5, star:6, mega:6, rebound:11,
+    pulse:13, rescue:15, focus:17, prism:19, leeway:26, reed:29,
+    oasis:33, moon:37, echo:42, lastlight:47, nova:49
+  };
+  const groups = [
+    ['무기', weapons],
+    ['기술', ['jump3','dash2','speed','mega','glide','rebound','pulse','leeway','echo','focus','blades']],
+    ['유물', ['magnet','shield','rescue','amber','lotusHeart','veil','lodestar','hourglass','mirror','lion','oasis','lastlight','nova']]
+  ];
+  return groups.flatMap(([category,keys])=>keys.map(key=>{
+    const guardian = guardianGifts.indexOf(key);
+    const stage = guardian < 0 ? first[key] : (guardian+1)*5;
+    return {key, category, stage, guardian};
+  }));
+}
+
+// The guide and the atlas share one gallery. Only the chosen card is drawn
+// at full resolution. Browsing an unowned power never equips it.
+function abilityBook() {
+  const save = state==='title' ? loadSave() : null;
+  const known = state==='title' ? new Set(save?.abil) : abilities;
+  const weapon = state==='title' ? save?.weapon : curWeapon();
+  const book = document.createElement('div');
+  book.className = 'ability-book';
+  book.innerHTML = `
+    <div class="ability-detail">
+      <canvas class="ability-portrait" width="720" height="960" aria-hidden="true"></canvas>
+      <div class="ability-caption" aria-live="polite" aria-atomic="true">
+        <small></small><h3></h3><p></p>
+      </div>
+    </div>
+    <div class="ability-grid" role="group" aria-label="능력 선택"></div>`;
+  const art = book.querySelector('canvas');
+  const grid = book.querySelector('.ability-grid');
+  const caption = book.querySelector('.ability-caption');
+  function select(index) {
+    const {key,category,stage,guardian} = abilityIndex[index];
+    const {name,desc} = ABIL[key];
+    const boss = window.LumenGuardians.list[guardian];
+    grid.querySelector('[aria-pressed=true]')?.setAttribute('aria-pressed','false');
+    grid.children[index].setAttribute('aria-pressed','true');
+    art.dataset.ability = key;
+    paintAbilityCard(art.getContext('2d'),key,index+1,category,name);
+    caption.querySelector('small').textContent = boss
+      ? stage+'단계 · '+boss.name+' 처치' : stage+'단계 · 첫 등장';
+    caption.querySelector('h3').textContent = name + (known.has(key) ? ' ✓' : '');
+    caption.querySelector('p').textContent = desc;
+  }
+  abilityIndex.forEach(({key,category},index)=>{
+    const button = document.createElement('button');
+    const name = ABIL[key].name;
+    button.setAttribute('aria-label',name+' · '+category+(known.has(key)?' · 보유 중':''));
+    button.setAttribute('aria-pressed','false');
+    button.style.setProperty('--hue',abilityColors[key]);
+    button.classList.toggle('owned',known.has(key));
+    button.append(abilityImage(key),name);
+    button.onclick = ()=>select(index);
+    grid.append(button);
+  });
+  select(Math.max(0,abilityIndex.findIndex(entry=>entry.key===weapon)));
+  return book;
 }
