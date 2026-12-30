@@ -121,6 +121,36 @@ window.LumenTerrain = (() => {
     }
   }
 
+  // Fragments of the same sun motif appear beneath the moss. In the
+  // guardian's court the frieze is intact and runs the length of the floor.
+  function frieze(c,x,y,w,theme,intact) {
+    const {stone,lip}=biomes[theme];
+    const gold=theme==='frost'?'#a9dee1':'#e9ad58';
+    c.save();c.translate(x,y);c.globalAlpha=intact?.97:.63;
+    shape(c,stone[0],0,0,w,0,w-4,29,8,29);
+    wash(c,4,2,w-8,23,stone[3],stone[1]);
+    line(c,stone[4],1.5,0,0,w,0);
+    line(c,gold+'99',1,6,24,w-6,24);
+    for(let u=20;u<w;u+=40) {
+      const color=intact?gold:stone[4];
+      line(c,stone[0],2,u-20,2,u-20,22);
+      line(c,color,1.2,u-18,11,u-10,11,u,2,u+10,11,u+18,11);
+      line(c,color,1.2,u-18,15,u-10,15,u,23,u+10,15,u+18,15);
+      shape(c,stone[0],u-7,13,u,6,u+7,13,u,20);
+      if(intact&&((u-20)/40)%3===1) {
+        c.strokeStyle=gold; c.lineWidth=1.5;c.beginPath();c.arc(u,13,6.5,0,7);c.stroke();
+        c.fillStyle=lip[3];c.beginPath();c.arc(u,13,3.5,0,7);c.fill();
+      } else {
+        shape(c,color,u-4,13,u,9,u+4,13,u,17);
+      }
+    }
+    if(!intact) {
+      shape(c,stone[0],w-21,0,w-15,0,w-20,9,w-17,15,w-28,26,w-20,14,w-24,11);
+      shape(c,stone[2],0,2,19,25,11,29,4,29);
+    }
+    c.restore();
+  }
+
   // Surface masks follow contiguous spans so strata and moss cross tile boundaries.
   function paintCliff(level, theme, left, right, top, bottom) {
     const w = (right - left) * T, h = (bottom - top) * T;
@@ -146,6 +176,21 @@ window.LumenTerrain = (() => {
       if (!solid(x, y + 1)) wash(c, px, py - 15, T, 55, '#070c1600', '#070c16b0');
     }
     c.restore();
+    if(bottom===level.grid.length) {
+      const floor=bottom-2, court=level.boss ? level.boss.left/T : right;
+      const decor=random(left*211+level.w);
+      const band=(x,n,intact)=>frieze(c,(x-left)*T,(floor-top)*T+17,n*T,theme,intact);
+      for(let x=left+1;x+2<Math.min(right,court);x+=5+Math.floor(decor()*4)) {
+        const length=Math.min(2+Math.floor(decor()*3),right-x,court-x);
+        if(length<2)continue;
+        let clear=true;
+        for(let i=x;i<x+length;i++){
+          if(!solid(i,floor)||!solid(i,floor+1)||solid(i,floor-1))clear=false;
+        }
+        if(clear)band(x,length,false);
+      }
+      if(court>=left&&court<right)band(court,right-court,true);
+    }
     for (let y = top; y < bottom; y++) {
       for (let x = left; x < right;) {
         if (!solid(x, y) || solid(x, y - 1)) { x++; continue; }
@@ -172,6 +217,9 @@ window.LumenTerrain = (() => {
         line(c, '#3f1b2e', 2.7, 19, 0, 22, 4, 17, 7, 20, 13);
         shape(c, '#ff846b', 12, 13, 28, 13, 20, 18);
       } else {
+        shape(c,'#674332',13,6,20,1,27,6,20,11);
+        line(c,'#f7d5a0',1,13,6,20,1,27,6,20,11,13,6);
+        shape(c,'#ffce7b',17,6,20,4,23,6,20,8);
         line(c, '#3a2b29', 3.5, 0, 15, 19, 16, 40, 15);
         line(c, '#c59c65', 1.1, 0, 14, 19, 15, 40, 14);
         for (const x of [4, 7, 33, 36]) {

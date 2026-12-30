@@ -68,10 +68,16 @@ function makeLevel(width, build) {
   const L = {
     w: width, grid: Array.from({ length: ROWS }, () => new Array(width).fill(0)),
     coins: [], spikes: [], enemies: [], movers: [], springs: [], lasers: [], checks: [], signs: [],
-    bullets: [], powers: [], crumbles: {}, winds: [], portals: [], firebars: [], spawn: { x: 2, y: 11 }, goal: null,
+    bullets: [], powers: [], crumbles: {}, winds: [], portals: [], firebars: [], devices: [], spawn: { x: 2, y: 11 }, goal: null,
   };
   const mk = (x, y, type, extra = {}) => Object.assign({ x: x * T + 5, y: y * T + 14, w: 30, h: 26, vx: 0, vy: 0, alive: true, squish: 0, type }, extra);
   const api = {
+    device: (kind,x,y,size) => L.devices.push(mechanism(kind,x,y,size)),
+    beast: (n,x,y) => {
+      const lib=window.LumenBestiary;
+      const type=typeof n==='string'?n:lib.types[n%lib.types.length];
+      L.enemies.push(lib.create(type,x,y ?? (lib.info(type).flying?8:11)));
+    },
     ground: (x0, x1) => { for (let x = x0; x <= x1; x++) for (let y = GROUND; y < ROWS; y++) L.grid[y][x] = 1; },
     solid: (x, y, w, h) => { for (let i = 0; i < w; i++) for (let j = 0; j < h; j++) L.grid[y + j][x + i] = 1; },
     plat: (x, y, w) => { for (let i = 0; i < w; i++) L.grid[y][x + i] = 2; },
@@ -118,15 +124,16 @@ function makeLevel(width, build) {
 }
 
 const LEVELS = [
-  { name: '네온 초원', hue: 270, data: () => makeLevel(92, l => {
+  { name: '이끼 낀 성소', hue: 270, data: () => makeLevel(92, l => {
     l.spawn(2, 11);
     l.ground(0, 14); l.ground(18, 34); l.ground(38, 60); l.ground(66, 91);
-    l.sign(4, 9, '공중에서 S = 내려찍기!');
+    l.sign(4, 9, '공중에서 ↓ 내려찍기');
+    l.device('ring',16,8); l.sign(15,6,'고리로 점프와 대시 충전!');
     l.coin(11, 6, 10); l.power(8, 11, 'glide');
     l.breakable(11, 11, 2, 1); l.coin(11, 11, 12);
     l.plat(14, 9, 5); l.coin(8, 15, 16, 17);
     l.spikes(24, 26); l.coin(8, 24, 25, 26);
-    l.enemy(31);
+    l.beast('scarab',31);
     l.sign(36, 8, '땅에서 S = 앉기');
     l.laser(41); l.coin(11, 41);
     l.plat(43, 9, 4); l.plat(48, 6, 4); l.coin(5, 49, 50);
@@ -147,12 +154,12 @@ const LEVELS = [
     l.crumble(11, 10, 4); l.coin(9, 12, 13);
     l.solid(19, 9, 2, 3); l.coin(8, 19, 20);
     l.mover(23, 10, 3, 4, 0, 0.9); l.coin(7, 26);
-    l.enemy(34); l.turret(43, -1);
+    l.beast('sentinel',34); l.turret(43, -1);
     l.sign(32, 8, '총알은 S로 앉아서 피하기');
     l.plat(33, 7, 3); l.plat(38, 5, 3); l.coin(4, 38, 39, 40);
     l.bat(48, 7, 3); l.mover(45, 9, 2, 0, -4, 0.7); l.coin(4, 46);
     l.plat(47, 5, 3); l.spikes(54, 55);
-    l.check(57);
+    l.check(57); l.device('pool',23,9,7);
     l.crumble(59, 10, 11); l.bat(64, 7, 4, 2); l.coin(8, 62, 64, 66);
     l.laser(77, 3, 1.2); l.coin(11, 74, 80);
     l.spiky(82, GROUND - 1, 80);
@@ -172,7 +179,7 @@ const LEVELS = [
     l.plat(41, 9, 2); l.plat(45, 7, 2); l.plat(49, 5, 2); l.coin(4, 49, 50);
     l.bat(46, 4, 4, 2.2);
     l.mover(52, 6, 2, 4, 4, 0.9); l.spikes(60, 61); l.coin(10, 60, 61);
-    l.check(63);
+    l.check(63); l.device('ring',53,7);
     l.mover(65, 10, 2, 0, -5, 0.8); l.plat(68, 4, 4); l.coin(3, 69, 70); l.enemy(70, 3, 60);
     l.mover(73, 6, 2, 6, 0, 1.2); l.bat(77, 5, 3, 2.4);
     l.laser(83, 2, 1.5); l.turret(89, -1, GROUND - 1, 1.3); l.coin(11, 84, 85);
@@ -187,7 +194,7 @@ const LEVELS = [
   { name: '기믹 공장', hue: 160, data: () => makeLevel(132, l => {
     l.spawn(2, 11);
     l.ground(0, 20); l.ground(24, 46); l.ground(50, 70); l.ground(76, 102); l.ground(106, 131);
-    l.sign(5, 8, '스프링을 밟아봐!');
+    l.sign(5, 8, '스프링을 밟아봐!'); l.device('jet',25,11);
     l.spring(8); l.plat(9, 5, 4); l.coin(4, 9, 10, 11, 12);
     l.laser(15); l.laser(17); l.coin(11, 16);
     l.crumble(21, 11, 3); l.coin(10, 21, 22, 23);
@@ -218,7 +225,7 @@ const LEVELS = [
     l.sign(6, 8, '스프링으로 하늘섬까지!');
     l.spring(10); l.plat(14, 4, 5); l.coin(3, 15, 16, 17);
     l.plat(20, 8, 3); l.crumble(24, 6, 3); l.coin(5, 24, 25);
-    l.enemy(32); l.spring(38); l.coin(2, 39, 40);
+    l.beast('urn',32); l.spring(38); l.coin(2, 39, 40);
     l.crumble(43, 8, 3); l.bat(48, 6, 3); l.plat(51, 9, 3); l.coin(8, 51, 52, 53);
     l.check(57); l.laser(61); l.coin(11, 61);
     l.breakable(64, 10, 1, 2); l.coin(11, 64);
@@ -226,7 +233,7 @@ const LEVELS = [
     l.solid(73, 9, 1, 3); l.spring(73, 8); l.plat(76, 3, 4); l.coin(2, 76, 77, 78);
     l.spiky(85); l.laser(90, 3, 1.3); l.bat(95, 7, 3, 2);
     l.check(98); l.spring(102); l.plat(103, 4, 4); l.coin(3, 104, 105);
-    l.enemy(110, GROUND - 1, 100); l.turret(114, -1, GROUND - 1, 1.4);
+    l.device('ring',45,6); l.enemy(110, GROUND - 1, 100); l.turret(114, -1, GROUND - 1, 1.4);
     l.power(79, 2, 'speed');
     l.power(33, 8, 'blades'); l.wind(42, 2, 2, 10); l.ghost(90, 6);
     l.goal(117);
@@ -239,7 +246,7 @@ const LEVELS = [
     l.laser(17); l.turret(22, -1, GROUND - 1, 1.2);
     l.crumble(26, 11, 4); l.coin(10, 27, 28);
     l.laser(36, 2, 1.5); l.laser(43, 2, 1.5); l.coin(11, 39, 40);
-    l.spiky(48); l.check(53);
+    l.spiky(48); l.check(53); l.device('seal',51,11);
     l.crumble(56, 11, 4); l.bat(58, 8, 2, 2.4);
     l.breakable(64, 9, 2, 3); l.coin(11, 64, 65);
     l.turret(72, -1, GROUND - 1, 1.0); l.laser(76); l.spiky(80, GROUND - 1, 80);
@@ -266,7 +273,7 @@ const LEVELS = [
     l.turret(62, -1, GROUND - 1, 1.0); l.laser(66); l.enemy(70, GROUND - 1, 120);
     l.mover(76, 10, 2, 7, 0, 1.4); l.bat(80, 6, 3, 3); l.coin(8, 79, 82);
     l.spiky(90, GROUND - 1, 100); l.spiky(96, GROUND - 1, 100);
-    l.check(100); l.laser(104, 2, 2); l.turret(109, -1, GROUND - 1, 0.9);
+    l.device('fall',31,11); l.check(100); l.laser(104, 2, 2); l.turret(109, -1, GROUND - 1, 0.9);
     l.crumble(111, 11, 7); l.bat(114, 8, 3, 3); l.coin(10, 112, 114, 116);
     l.laser(122); l.laser(125); l.coin(11, 123, 124);
     l.spring(130); l.coin(4, 130); l.coin(2, 131);
@@ -277,7 +284,7 @@ const LEVELS = [
     l.spawn(2, 11);
     l.ground(0, 20); l.ground(26, 50); l.ground(56, 80); l.ground(88, 110); l.ground(116, 149);
     l.sign(4, 8, '새 괴물 소굴! C로 공격, Q로 무기 바꾸기');
-    l.frog(10); l.frog(15); l.coin(9, 10, 15);
+    l.beast('jackal',10); l.frog(15); l.coin(9, 10, 15);
     l.blink(21, 11, 5, 'a'); l.blink(21, 9, 5, 'b'); l.coin(8, 22, 24);
     l.sign(23, 6, '깜빡이 블록! 타이밍 맞춰');
     l.charger(35); l.thwomp(42, 5); l.thwomp(46, 5); l.coin(11, 44);
@@ -285,7 +292,7 @@ const LEVELS = [
     l.portal(58, 11, 72, 4); l.plat(70, 5, 5); l.coin(4, 71, 73);
     l.sign(60, 9, '포탈로 순간이동');
     l.ghost(65, 7); l.firebar(63, 8, 4, 2);
-    l.check(77);
+    l.check(77); l.device('belt',75,11,2);
     l.blink(81, 11, 7, 'b'); l.blink(81, 9, 7, 'a'); l.bat(84, 6, 3, 2.5);
     l.charger(95); l.frog(100); l.ghost(105, 5); l.turret(109, -1, GROUND - 1, 1.3);
     l.wind(111, 2, 5, 10); l.coin(4, 112, 114);
@@ -294,13 +301,20 @@ const LEVELS = [
     l.goal(147);
   })},
   ...expeditionLevels(makeLevel),
-];
+  ...ruinsLevels(makeLevel),
+].map((stage,i)=>{
+  if ((i+1)%5) return stage;
+  const index=(i+1)/5-1;
+  return {...stage, guardian:index, data:()=>addArena(stage.data(),index)};
+});
 const biomes = ['pine', 'frost', 'ember', 'mesa', 'pine', 'ember', 'frost', 'mesa'];
 const themeOf = i => LEVELS[i].theme || biomes[i] || 'pine';
 
 // ---------- Input ----------
 const keys = {};
 const pressed = {};
+const touchButtons = new Map();
+const touchKeys = new Set();
 addEventListener('keydown', e => {
   if (e.repeat) return;
   if (e.code === 'Escape' && !$('library').classList.contains('hidden')) { closePanel(); return; }
@@ -314,14 +328,14 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
 });
 addEventListener('keyup', e => (keys[e.code] = false));
-const down = (...c) => c.some(k => keys[k]);
+const down = (...c) => c.some(k => keys[k] || touchKeys.has(k));
 const hit = (...c) => c.some(k => pressed[k]);
 
 // ---------- State ----------
 let state = 'title';
 let levelIdx = 0, L, player, cam = { x: 0, y: 0 }, particles = [], rings = [], shake = 0;
 let lives = 3, time = 0, totalTime = 0, totalCoins = 0, gameTime = 0;
-let practice = false, worldTime = 0, focusLeft = 0, focusCooldown = 0;
+let practice = false, bossPractice = false, worldTime = 0, focusLeft = 0, focusCooldown = 0;
 
 const $ = id => document.getElementById(id);
 const hud = $('hud');
@@ -330,6 +344,7 @@ const STAND_H = 34, CROUCH_H = 20;
 
 // ---------- 능력 & 저장 ----------
 const ABIL = {
+  ...relics,
   magnet: { icon: '🧲', name: '자석', desc: '근처 별빛이 끌려와요' },
   jump3:  { icon: '🪽', name: '트리플 점프', desc: '공중에서 2번 더 점프!' },
   shield: { icon: '🛡️', name: '방패', desc: '공격을 한 번 막아줘요 (8초 뒤 다시 충전)' },
@@ -354,12 +369,12 @@ const has = k => abilities.has(k);
 const maxDash = () => (has('dash2') ? 2 : 1);
 const maxJumps = () => (has('jump3') ? 2 : 1);
 let banner = null;
-const WEAPONS = ['bolt', 'fire', 'boomerang', 'ice', 'star', 'prism'];
+const WEAPONS = ['bolt', 'fire', 'boomerang', 'ice', 'star', 'prism', 'sun', 'reed', 'moon', 'eclipse'];
 let shots = [], weaponIdx = 0, fireCd = 0;
 const ownedWeapons = () => WEAPONS.filter(has);
 const curWeapon = () => { const o = ownedWeapons(); return o.length ? o[weaponIdx % o.length] : null; };
 const SAVE_KEY = 'lumen_save';
-const BEST_KEY = 'lumen_best_24';
+const BEST_KEY = 'lumen_best_50';
 let savedOK = true;
 function storeProgress(key, value) {
   try {
@@ -376,6 +391,8 @@ function saveGame(next = false) {
     flag: freshStage ? -1 : L.checks.findIndex(c => c.on && c.tx === L.spawn.x),
     coins: freshStage ? [] : L.coins.flatMap((c,i) => c.got ? [i] : []),
     rescued: !freshStage && L.rescued,
+    lastLightUsed: !freshStage && L.lastLightUsed,
+    bossHp: freshStage ? undefined : L.boss?.hp,
   };
   storeProgress(SAVE_KEY, JSON.stringify(saved));
 }
@@ -392,8 +409,8 @@ function newPlayer(protectedSpawn = false) {
   return {
     x: L.spawn.x * T + 7, y: L.spawn.y * T + 6, w: 26, h: STAND_H, vx: 0, vy: 0,
     onGround: isSolid(floor) || isPlat(floor), coyote: 0, buffer: 0, jumps: maxJumps(), face: 1, ride: null,
-    dash: 0, dashCd: 0, dashLeft: maxDash(), inv: protectedSpawn ? 1.6 : 0, protectedSpawn,
-    shield: has('shield'), shieldCd: 0, sx: 1, sy: 1, trail: [],
+    dash: 0, dashCd: 0, dashLeft: maxDash(), inv: protectedSpawn ? (has('amber') ? 2.4 : 1.6) : 0, protectedSpawn,
+    shield: has('shield') || has('mirror'), shieldCd: 0, sx: 1, sy: 1, trail: [],
     pound: 0, windup: 0, crouch: false, stride: 0, gliding: false, wallLock: 0,
   };
 }
@@ -404,15 +421,20 @@ function snapCamera() {
 function loadLevel(i, saved = null) {
   levelIdx = i;
   L = LEVELS[i].data();
+  L.rooms = LEVELS[i].rooms;
   L.powers = L.powers.filter(q => !has(q.type));
   L.rescued = Boolean(saved?.rescued);
-  if (L.checks[saved?.flag]) {
-    const flag = L.checks[saved.flag];
+  L.lastLightUsed = Boolean(saved?.lastLightUsed);
+  if (L.boss && Number.isInteger(saved?.bossHp) && saved.bossHp>=0 && saved.bossHp<=L.boss.maxHp) {
+    L.boss.hp=saved.bossHp;
+  }
+  const flag = bossPractice ? L.checks.at(-1) : L.checks[saved?.flag];
+  if (flag) {
     L.spawn = { x: flag.tx, y: flag.ty };
     for (const c of L.checks) c.on = c.tx <= flag.tx;
   }
   if (Array.isArray(saved?.coins)) for (const n of saved.coins) if (L.coins[n]) L.coins[n].got = true;
-  player = newPlayer(Boolean(L.checks[saved?.flag]));
+  player = newPlayer(Boolean(flag));
   particles = []; rings = []; shots = []; time = Number(saved?.elapsed) || 0;
   banner = null; shake = fireCd = focusLeft = focusCooldown = worldTime = 0;
   blinkA = true;
@@ -425,9 +447,9 @@ const pad = n => String(n).padStart(2,'0');
 function updateHud() {
   const got = L.coins.filter(c => c.got).length;
   $('hud-level').textContent = (practice ? '연습 ' : '') + pad(levelIdx+1) + ' / ' + LEVELS.length + '  ·  ' + LEVELS[levelIdx].name;
-  $('hud-coins').textContent = '✦ ' + got + ' / ' + L.coins.length;
+  $('hud-coins').textContent = bossPractice ? '◆ 보스' : '✦ ' + got + ' / ' + L.coins.length;
   $('hud-lives').textContent = '♥'.repeat(Math.max(0,lives)) + '♡'.repeat(Math.max(0,3-lives));
-  for (const [key, visible] of [['KeyC',!!curWeapon()],['KeyQ',ownedWeapons().length>1],['KeyE',has('focus')]]) {
+  for (const [key, visible] of [['KeyC',!!curWeapon() || !!L.boss?.active],['KeyQ',ownedWeapons().length>1],['KeyE',has('focus')||has('hourglass')]]) {
     document.querySelector('[data-key="'+key+'"]').classList.toggle('hidden',!visible);
   }
   updateMeters();
@@ -439,20 +461,24 @@ function updateMeters() {
   const w = curWeapon();
   const status = [];
   if (w) status.push(ABIL[w].icon + ' ' + ABIL[w].name);
+  else if (L.boss?.active) status.push('제단의 활');
   if (player.protectedSpawn) status.push('부활 보호');
   if (has('rescue') && !L.rescued) status.push('깃털');
-  if (has('focus')) status.push(focusLeft>0 ? '집중 '+focusLeft.toFixed(1) : focusCooldown>0 ? 'E '+Math.ceil(focusCooldown)+'초' : 'E 집중');
+  if (has('focus') || has('hourglass')) status.push(focusLeft>0 ? '집중 '+focusLeft.toFixed(1) : focusCooldown>0 ? 'E '+Math.ceil(focusCooldown)+'초' : 'E 집중');
   if (!savedOK) status.push('저장 불가');
   setLabel('hud-abil',status.join(' · '));
   setLabel('hud-time',time.toFixed(1)+'s');
   $('distance').style.width = Math.min(100,Math.max(0,(player.x+13)/L.goal.x*100)).toFixed(1)+'%';
 }
 function clearInput() {
+  touchButtons.clear();
+  touchKeys.clear();
   for (const group of [keys, pressed]) for (const k in group) delete group[k];
   for (const el of document.querySelectorAll('#touch .active')) el.classList.remove('active');
 }
 function toPlay() {
   clearInput(); state = 'play';
+  if (actx && actx.state !== 'running') actx.resume();
   $('btn-pause').disabled = false;
   $('message').classList.add('hidden');
   $('touch').classList.remove('hidden');
@@ -466,7 +492,7 @@ function showMessage(title, body, btn, action) {
   $('msg-body').innerHTML = body;
   $('btn-next').textContent = btn;
   $('message').classList.remove('hidden');
-  $('btn-menu').textContent = practice ? '스테이지 선택' : '첫 화면';
+  $('btn-menu').textContent = bossPractice ? '수호자 선택' : practice ? '스테이지 선택' : '첫 화면';
   $('btn-next').onclick = () => { $('message').classList.add('hidden'); action(); };
   $('btn-next').focus({preventScroll:true});
 }
@@ -478,25 +504,30 @@ function togglePause() {
 }
 function titleScreen() {
   clearInput();
-  state = 'title'; practice = false; L = null; player = null; cam.x = 0;
+  state = 'title'; practice = bossPractice = false; L = null; player = null; cam.x = 0;
   $('message').classList.add('hidden');
   hud.classList.add('hidden'); $('touch').classList.add('hidden');
   $('title').classList.remove('hidden'); $('nav').classList.remove('hidden');
   const sv = loadSave();
   $('btn-start').textContent = sv ? '이어하기' : '모험 시작';
   $('save-info').textContent = sv ? pad(sv.stage+1)+' · '+LEVELS[sv.stage].name+'  /  능력 '+sv.abil.length+'개' :
-    LEVELS.length+'개 스테이지 · '+Object.keys(ABIL).length+'가지 능력';
+    LEVELS.length+'개 스테이지 · 수호자 10명 · 능력 '+Object.keys(ABIL).length+'종';
   $('btn-new').classList.toggle('hidden', !sv);
 }
-function startGame(fresh, practiceIndex = null) {
+function startGame(fresh, practiceIndex = null, guardianOnly = false) {
   practice = practiceIndex !== null;
+  bossPractice = practice && guardianOnly && LEVELS[practiceIndex].guardian !== undefined;
   const sv = fresh || practice ? null : loadSave();
   $('title').classList.add('hidden'); $('nav').classList.add('hidden');
   hud.classList.remove('hidden');
   abilities = new Set(sv?.abil || []);
   if (practice) {
     // Practice supplies earlier skills without spending or modifying campaign progress.
-    for (const stage of LEVELS.slice(0,practiceIndex)) for (const q of stage.data().powers) abilities.add(q.type);
+    for (const stage of LEVELS.slice(0,practiceIndex)) {
+      const prior=stage.data();
+      for (const q of prior.powers) abilities.add(q.type);
+      if (prior.boss?.gift) abilities.add(prior.boss.gift);
+    }
   }
   weaponIdx = Math.max(0,ownedWeapons().indexOf(sv?.weapon || (practice ? 'prism' : null)));
   lives = Number.isInteger(sv?.lives) && sv.lives > 0 && sv.lives <= 3 ? sv.lives : 3;
@@ -514,14 +545,18 @@ function closePanel() {
 }
 function showPanel(stages) {
   const list = $('panel-list'); list.replaceChildren();
-  list.classList.toggle('stages',stages);
+  list.className=stages?'stages':'';
   $('panel-name').textContent = stages ? '스테이지 연습' : '조작과 능력';
+  const touch = window.matchMedia?.('(any-pointer: coarse), (max-width: 900px)').matches;
   $('panel-note').textContent = stages ? '원하는 구간을 골라 연습하세요. 이전 구간의 능력이 주어지며 본편 기록은 유지됩니다.' :
+    touch ? '왼쪽 ◀ ▶로 이동하며 오른쪽 점프를 눌러요. 한 번 더 누르면 공중 점프! ↓는 앉기와 내려찍기, Ⅱ는 일시정지예요. 능력을 얻으면 공격·전환·집중 버튼이 나타나요.' :
     '← → / A D 이동  ·  Space / ↑ 두 번 점프  ·  ↓ / S 앉기와 내려찍기  ·  Shift 대시  ·  C 공격  ·  Q 무기 전환  ·  E 집중  ·  P 일시정지';
   if (stages) {
     LEVELS.forEach((level,i) => {
       const btn=document.createElement('button'); btn.className=themeOf(i);
-      btn.innerHTML='<span>'+pad(i+1)+'</span>'+level.name;
+      const boss = window.LumenGuardians.list[level.guardian];
+      if (boss) btn.classList.add('guardian');
+      btn.innerHTML='<span>'+pad(i+1)+(boss?' ◆ 보스':'')+'</span>'+level.name+(boss?'<small>'+boss.name+'</small>':'');
       btn.onclick=()=>{ closePanel(); startGame(true,i); };
       list.append(btn);
     });
@@ -540,13 +575,17 @@ $('btn-start').onclick=()=>startGame(false);
 $('btn-new').onclick=()=>{
   if (!loadSave() || confirm('본편의 저장 기록을 지우고 처음부터 시작할까요?')) startGame(true);
 };
+$('btn-atlas').onclick=$('btn-field').onclick=()=>{
+  setPanelOpen(true); showAtlas();
+};
 $('btn-stages').onclick=()=>showPanel(true);
 $('btn-guide').onclick=$('btn-skills').onclick=()=>showPanel(false);
 $('btn-pause').onclick=togglePause;
 $('btn-menu').onclick=()=>{
-  const wasPractice=practice;
+  const wasPractice=practice, wasBoss=bossPractice;
   titleScreen();
-  if(wasPractice)showPanel(true);
+  if(wasBoss){ setPanelOpen(true); showAtlas(1); }
+  else if(wasPractice)showPanel(true);
 };
 $('btn-close').onclick=closePanel;
 $('sound').onclick=()=>{
@@ -556,16 +595,45 @@ $('sound').onclick=()=>{
   $('sound').setAttribute('aria-label',$('sound').title);
   if(!muted)beep(700,.07,'triangle',.04);
 };
-for(const b of document.querySelectorAll('#touch button')) {
-  const key=b.dataset.key;
-  b.addEventListener('pointerdown',e=>{
-    if(state!=='play')return;
-    e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('active');
-    keys[key]=pressed[key]=true;
-  });
-  b.addEventListener('lostpointercapture',()=>{keys[key]=false;b.classList.remove('active')});
-  b.addEventListener('contextmenu',e=>e.preventDefault());
+function holdControl(id, button) {
+  const key = button.dataset.key;
+  touchButtons.set(id, button);
+  touchKeys.add(key);
+  pressed[key] = true;
+  button.classList.add('active');
 }
+function releaseControl(id) {
+  const button = touchButtons.get(id);
+  if (!touchButtons.delete(id) || [...touchButtons.values()].includes(button)) return;
+  touchKeys.delete(button.dataset.key);
+  button.classList.remove('active');
+}
+for (const button of document.querySelectorAll('#touch button')) {
+  button.addEventListener('pointerdown', e => {
+    if (state !== 'play' || e.button > 0) return;
+    e.preventDefault();
+    button.setPointerCapture(e.pointerId);
+    holdControl(e.pointerId, button);
+  });
+  // Slide the movement thumb across both arrows without releasing jump or attack.
+  if (button.dataset.key.startsWith('Arrow')) {
+    button.addEventListener('pointermove', e => {
+      const current = touchButtons.get(e.pointerId);
+      if (!current) return;
+      const next = document.elementFromPoint(e.clientX, e.clientY);
+      if (next === current || !next?.matches('#touch [data-key^="Arrow"]')) return;
+      releaseControl(e.pointerId);
+      holdControl(e.pointerId, next);
+    });
+  }
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    button.addEventListener(type, e => releaseControl(e.pointerId));
+  }
+  button.addEventListener('contextmenu', e => e.preventDefault());
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state === 'play') togglePause();
+});
 addEventListener('blur',()=>{clearInput(); if(state==='play')togglePause()});
 addEventListener('pagehide',()=>{if(state==='play')saveGame()});
 titleScreen();
@@ -582,6 +650,7 @@ function burst(x, y, color, n = 12, spd = 220, life = 0.6, size = 3) {
 }
 
 function respawn() {
+  resetArena(L.boss);
   player = newPlayer(true);
   L.bullets = []; shots = []; focusLeft = 0;
   snapCamera(); updateHud(); saveGame();
@@ -597,9 +666,14 @@ function hurt(force) {
     return;
   }
   if (!force && player.shield) { // 방패가 막아줌
-    player.shield = false; player.shieldCd = 8; player.inv = 1.2;
+    player.shield = false; player.shieldCd = has('mirror')?5:8; player.inv = has('amber')?2:1.2;
     sfx.brk(); shake = 8; burst(player.x + 13, player.y + 17, '#7ef9ff', 26, 300, 0.7, 4);
     L.bullets = [];
+    return;
+  }
+  if (lives===1 && has('lastlight') && !L.lastLightUsed) {
+    L.lastLightUsed=true; respawn(); sfx.warp();
+    banner={icon:relics.lastlight.icon,title:'불멸의 등불',sub:'마지막 생명을 지켰어요.',t:3};
     return;
   }
   lives--; sfx.hurt(); shake = 14;
@@ -684,8 +758,8 @@ function update(dt) {
   if (banner) banner.t -= dt;
   focusCooldown=Math.max(0,focusCooldown-dt);
   focusLeft=Math.max(0,focusLeft-dt);
-  if(hit('KeyE') && has('focus') && focusCooldown<=0) {
-    focusLeft=3; focusCooldown=12;
+  if(hit('KeyE') && (has('focus')||has('hourglass')) && focusCooldown<=0) {
+    focusLeft=has('hourglass')?4:3; focusCooldown=has('hourglass')?8:12;
     sfx.warp(); burst(player.x+13,player.y+17,'#b3ecff',24,200,.6,3);
   }
   // Keep the player, input and clock at real speed while hazards slow down.
@@ -742,7 +816,7 @@ function update(dt) {
   // dash
   if (!p.pound && hit('ShiftLeft', 'ShiftRight', 'KeyX') && p.dashLeft > 0 && p.dashCd <= 0) {
     if (p.crouch) setCrouch(p, false);
-    p.dash = 0.16; p.dashCd = 0.45; p.dashLeft--; p.vy = 0;
+    p.dash = 0.16; p.dashCd = has('echo')?.29:.45; p.dashLeft--; p.vy = 0;
     sfx.dash(); shake = 3;
     if (has('pulse')) dashWave(p);
   }
@@ -750,9 +824,9 @@ function update(dt) {
   // 공격 (C/J), 무기 바꾸기 (Q)
   fireCd -= dt;
   const owned = ownedWeapons();
-  if (owned.length) {
-    if (hit('KeyQ')) { weaponIdx = (weaponIdx + 1) % owned.length; sfx.windup(); updateHud(); }
-    if (fireCd <= 0 && (down('KeyC', 'KeyJ') || hit('KeyC', 'KeyJ'))) fireWeapon(p, curWeapon());
+  if (owned.length || L.boss?.active) {
+    if (owned.length && hit('KeyQ')) { weaponIdx = (weaponIdx + 1) % owned.length; sfx.windup(); updateHud(); }
+    if (fireCd <= 0 && (down('KeyC', 'KeyJ') || hit('KeyC', 'KeyJ'))) fireWeapon(p, curWeapon() || 'altar');
   }
 
   if (p.pound) {
@@ -845,7 +919,7 @@ function update(dt) {
   }
   if (p.onGround) {
     if (p.pound) { p.pound = 0; shockwave(p); }
-    p.coyote = 0.1; p.jumps = maxJumps(); p.dashLeft = maxDash();
+    p.coyote = has('leeway')?.18:.1; p.jumps = maxJumps(); p.dashLeft = maxDash();
     p.gliding=false;
     const speed=Math.abs(p.vx);
     const stone=themeOf(levelIdx)!=='pine';
@@ -872,8 +946,14 @@ function update(dt) {
   // fell
   if (p.y > ROWS * T + 60) { player.inv = 0; hurt(true); return; }
 
+  if (L.devices.length) updateDevices(p,worldDt);
+  if (player!==p || state!=='play')return;
+  if (L.boss) updateArena(L.boss,p,dt,worldDt);
+  if (player!==p || state!=='play')return;
+  if (has('echo') && p.dash>0) L.bullets=L.bullets.filter(b=>Math.hypot(b.x-p.x,b.y-p.y)>104);
+
   // coins
-  if (p.shieldCd > 0) { p.shieldCd -= dt; if (p.shieldCd <= 0 && has('shield')) { p.shield = true; sfx.check(); } }
+  if (p.shieldCd > 0) { p.shieldCd -= dt; if (p.shieldCd <= 0 && (has('shield')||has('mirror'))) { p.shield = true; sfx.check(); } }
   for (const q of L.powers) {
     if (!q.got && Math.abs(p.x + 13 - q.x) < 28 && Math.abs(p.y + p.h / 2 - q.y) < 32) {
       q.got = true; abilities.add(q.type);
@@ -885,14 +965,19 @@ function update(dt) {
       updateHud(); saveGame();
     }
   }
-  if (has('magnet')) for (const c of L.coins) {
+  if (has('magnet')||has('lodestar')) for (const c of L.coins) {
     if (c.got) continue;
     const dx = p.x + 13 - c.x, dy = p.y + p.h / 2 - c.y, d = Math.hypot(dx, dy);
-    if (d < 180 && d > 1) { c.x += dx / d * 420 * dt; c.y += dy / d * 420 * dt; }
+    if (d < (has('lodestar') ? 246 : 180) && d > 1) {
+      const pull=has('lodestar')?580:420;
+      c.x+=dx/d*pull*dt;c.y+=dy/d*pull*dt;
+    }
   }
   for (const c of L.coins) {
     if (!c.got && Math.abs(p.x + 13 - c.x) < 24 && Math.abs(p.y + p.h / 2 - c.y) < 28) {
-      c.got = true; sfx.coin(); burst(c.x, c.y, '#ffd76b', 14, 180, 0.5, 3); updateHud();
+      c.got = true;
+      if(has('oasis') && lives<3 && L.coins.filter(c=>c.got).length===12) { lives++; sfx.check(); }
+      sfx.coin(); burst(c.x, c.y, '#ffd76b', 14, 180, 0.5, 3); updateHud();
     }
   }
   // checkpoints
@@ -908,7 +993,8 @@ function update(dt) {
   const hb = { x: p.x + 3, y: p.y + 4, w: p.w - 6, h: p.h - 4 };
   for (const s of L.spikes) if (overlap(hb, { x: s.x + 8, y: s.y + 20, w: T - 16, h: 20 })) hurt();
   // lasers
-  for (const z of L.lasers) if (overlap(hb, { x: z.x, y: 0, w: z.w, h: z.bottom })) hurt();
+  const phaseDash = has('veil') && p.dash>0;
+  if (!phaseDash) for (const z of L.lasers) if (overlap(hb, { x: z.x, y: 0, w: z.w, h: z.bottom })) hurt();
 
   if(player!==p || state!=='play')return;
   // enemies
@@ -919,7 +1005,9 @@ function update(dt) {
       if (overlap(p, e)) { killEnemy(e, '#bfefff'); if (p.vy > 0) p.vy = -500; }
       continue;
     }
-    if (e.type === 'bat') {
+    if (L.boss && p.x>=L.boss.left && e.x<L.boss.left) continue;
+    if (e.ancient) window.LumenBestiary.update(e,p,worldDt);
+    else if (e.type === 'bat') {
       e.t += worldDt * e.speed;
       const nx = e.ox + Math.sin(e.t * 0.6) * e.range;
       e.vx = nx - e.x; e.x = nx;
@@ -986,7 +1074,7 @@ function update(dt) {
     f.a += f.speed * worldDt;
     for (let i = 1; i <= f.len; i++) {
       const bx = f.cx + Math.cos(f.a) * i * 15, by = f.cy + Math.sin(f.a) * i * 15;
-      if (overlap(hb, { x: bx - 7, y: by - 7, w: 14, h: 14 })) hurt();
+      if (!phaseDash && overlap(hb, { x: bx - 7, y: by - 7, w: 14, h: 14 })) hurt();
     }
   }
   if(player!==p || state!=='play')return;
@@ -1022,7 +1110,7 @@ function update(dt) {
 
   if(player!==p || state!=='play')return;
   // goal
-  if (L.goal && Math.abs(p.x + 13 - L.goal.x) < 26 && p.y + p.h > L.goal.y - 30 && p.y < L.goal.y + T) {
+  if (!L.boss?.hp && L.goal && Math.abs(p.x + 13 - L.goal.x) < 26 && p.y + p.h > L.goal.y - 30 && p.y < L.goal.y + T) {
     finishLevel();
   }
 
@@ -1036,7 +1124,7 @@ function update(dt) {
   if (Math.random() < dt*12) particles.push({ x: p.x + 13 + (Math.random() - 0.5) * 16, y: p.y + p.h / 2, vx: 0, vy: -30, life: 0.5, max: 0.5, color: '#7ef9ff', size: 2 });
 
   // camera
-  const tx = Math.max(0, Math.min(L.w * T - W, p.x + 13 - W / 2 + Math.max(-105, Math.min(105,p.vx*.24)) + p.face*24));
+  const tx = L.boss?.active ? L.boss.left-120 : Math.max(0, Math.min(L.w * T - W, p.x + 13 - W / 2 + Math.max(-105, Math.min(105,p.vx*.24)) + p.face*24));
   const ty = Math.max(0, Math.min(ROWS * T - H, p.y - H / 2 + 40));
   cam.x += (tx - cam.x) * Math.min(1, dt * 6);
   cam.y += (ty - cam.y) * Math.min(1, dt * 4);
@@ -1068,7 +1156,16 @@ function hitEnemy(e, color) {
 function fireWeapon(p, type) {
   const f = p.face, x = p.x + p.w / 2 + f * 14, y = p.y + p.h * 0.45;
   const base = { type, x, y, vx: 0, vy: 0, r: 10, life: 1, pierce: false, hit: new Set(), age: 0 };
-  if (type === 'prism') {
+  if (type==='sun' || type==='eclipse' || type==='altar') {
+    shots.push({...base,vx:f*(type==='sun'?1100:850),life:1,pierce:type!=='altar',r:10});
+    fireCd=type==='eclipse'?.63:.4; sfx.zap();
+  } else if (type==='reed') {
+    for (const vy of [-310,-155,0,155,310]) shots.push({...base,hit:new Set(),vx:f*740,vy,r:6});
+    fireCd=.51; sfx.shoot();
+  } else if(type==='moon') {
+    for (const side of [-1,1]) shots.push({...base,hit:new Set(),vx:f*720,side,origin:y,pierce:true});
+    fireCd=.49; sfx.frz();
+  } else if (type === 'prism') {
     for(const vy of [-210,0,210]) shots.push({...base,hit:new Set(),vx:f*700,vy,life:.82,pierce:true,r:7});
     fireCd=.48; beep(1100,.15,'sine',.045,-600);
   } else if (type === 'bolt') { shots.push({ ...base, vx: f * 980, r: 12, life: 0.55, pierce: true }); fireCd = 0.35; sfx.zap(); }
@@ -1081,6 +1178,7 @@ function fireWeapon(p, type) {
     for (const vy of [-260, 0, 260]) shots.push({ ...base, vx: f * 320, vy, life: 2.2 });
     fireCd = 0.9; beep(1200, 0.15, 'triangle', 0.05, 400);
   }
+  if(has('nova'))fireCd*=.75;
 }
 
 function updateShots(dt, p) {
@@ -1098,7 +1196,7 @@ function updateShots(dt, p) {
         if (Math.abs(p.x + p.w / 2 - s.x) < 26) s.life = 0; // 잡기
       }
     } else if (s.type === 'star') {
-      let best = null, bd = 650;
+      let best = L.boss?.active ? L.boss : null, bd = 650;
       for (const e of L.enemies) if (e.alive && !e.immune) { const d = Math.hypot(e.x + e.w / 2 - s.x, e.y + e.h / 2 - s.y); if (d < bd) { bd = d; best = e; } }
       if (best && s.age > 0.12) {
         const dx = best.x + best.w / 2 - s.x, dy = best.y + best.h / 2 - s.y, d = Math.hypot(dx, dy) || 1;
@@ -1107,9 +1205,16 @@ function updateShots(dt, p) {
       s.x += s.vx * dt; s.y += s.vy * dt;
     } else {
       s.x += s.vx * dt; s.y += s.vy * dt;
+      if(s.type==='moon')s.y=s.origin-48*Math.min(1,s.age*10)+s.side*Math.sin(10*s.age)*48;
       if (isSolid(tileAt(Math.floor(s.x / T), Math.floor(s.y / T)))) { s.life = 0; burst(s.x, s.y, s.type === 'ice' ? '#bfefff' : '#ffe14d', 8, 150, 0.3, 3); }
     }
     const box = { x: s.x - s.r, y: s.y - s.r, w: s.r * 2, h: s.r * 2 };
+    const boss=L.boss;
+    if(boss?.active && s.life>0 && !s.hit.has(boss) && overlap(box,boss)){
+      s.hit.add(boss);
+      strikeGuardian(boss,s.type==='eclipse'?2:1);
+      s.life=0;
+    }
     for (const b of L.bullets) if (overlap(box, b)) b.life = 0; // 적 총알도 막음
     for (const e of L.enemies) {
       if (s.life <= 0) break;
@@ -1133,7 +1238,19 @@ function updateShots(dt, p) {
 function drawShots() {
   for (const s of shots) {
     ctx.save();
-    if(s.type==='prism') {
+    if(['sun','altar','reed','eclipse','moon'].includes(s.type)) {
+      ctx.translate(s.x,s.y);ctx.rotate(Math.atan2(s.vy,s.vx));
+      ctx.shadowColor=ctx.fillStyle=({sun:'#ffcb54',eclipse:'#eea8ff',altar:'#81f9e9',reed:'#bbee86',moon:'#bbdeff'})[s.type];
+      ctx.shadowBlur=14;
+      if(s.type==='moon'){
+        ctx.rotate(s.side*10*s.age);
+        ctx.beginPath();ctx.arc(0,0,14,-1.75,1.75);ctx.quadraticCurveTo(13,0,-2,-14);ctx.fill();
+      } else {
+        const length=s.type==='sun'?46:24;
+        ctx.beginPath();ctx.moveTo(14,0);ctx.lineTo(-4,-7);ctx.lineTo(-length,0);ctx.lineTo(-4,7);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#ffffdc';ctx.fillRect(-length*.75,-1,length*.75+7,2);
+      }
+    } else if(s.type==='prism') {
       ctx.translate(s.x,s.y); ctx.rotate(Math.atan2(s.vy,s.vx));
       ctx.shadowColor=ctx.fillStyle=s.vy===0?'#fff5a2':s.vy>0?'#87ffff':'#ffc7fd';
       ctx.shadowBlur=13;ctx.beginPath();ctx.moveTo(10,0);ctx.lineTo(0,-4);ctx.lineTo(-21,0);ctx.lineTo(0,4);ctx.fill();
@@ -1240,13 +1357,16 @@ function collideY(p, prevBottom) {
 }
 
 function finishLevel() {
+  if(L.boss?.hp || state!=='play')return;
+  if(has('lotusHeart') && lives<3)lives++;
   state = 'clear'; sfx.win();
   const got = L.coins.filter(c => c.got).length;
   totalTime += time; totalCoins += got;
   burst(L.goal.x, L.goal.y, '#7ef9ff', 60, 400, 1.2, 4);
-  const result = '✦ '+got+' / '+L.coins.length+'  ·  '+time.toFixed(1)+'초'+(got===L.coins.length?'<br>모든 별빛 수집!':'');
+  const result = (L.boss?window.LumenGuardians.list[L.boss.index].name+' 격파<br>':'')+'✦ '+got+' / '+L.coins.length+'  ·  '+time.toFixed(1)+'초'+(got===L.coins.length?'<br>모든 별빛 수집!':'');
   if (practice) {
-    showMessage('연습 완료', result, '다시 연습', () => startGame(true,levelIdx));
+    const summary=bossPractice?window.LumenGuardians.list[L.boss.index].name+' 격파 · '+time.toFixed(1)+'초':result;
+    showMessage('연습 완료', summary, '다시 연습', () => startGame(true,levelIdx,bossPractice));
   } else if (levelIdx < LEVELS.length - 1) {
     saveGame(true);
     showMessage('스테이지 완료',result+'<br>다음 여정 · '+LEVELS[levelIdx+1].name,'다음 스테이지',()=>{
@@ -1265,7 +1385,7 @@ function finishLevel() {
 // ---------- Render ----------
 function render() {
   const theme=L ? themeOf(levelIdx) : 'pine';
-  window.LumenLandscape.draw(ctx,theme,L?cam.x:0,gameTime,L?levelIdx:0);
+  window.LumenLandscape.draw(ctx,theme,L?cam.x:0,gameTime,L?levelIdx:0,!L);
   if (!L) { window.LumenSpirit.title(ctx,gameTime); return; }
   if(focusLeft>0) {
     ctx.fillStyle='rgba(28,58,119,.26)';ctx.fillRect(0,0,W,H);
@@ -1277,6 +1397,7 @@ function render() {
   // signs
   ctx.font = '600 15px system-ui'; ctx.textAlign = 'center';
   for (const s of L.signs) {
+    if (L.boss?.active || (L.boss && !L.boss.hp && s.x>L.boss.left-100)) continue;
     const w = ctx.measureText(s.text).width + 22;
     ctx.fillStyle = 'rgba(4,27,34,.78)'; roundRect(s.x - w / 2, s.y - 14, w, 28, 8); ctx.fill();
     ctx.strokeStyle = '#ffde8e88'; ctx.lineWidth = 1; ctx.stroke();
@@ -1372,12 +1493,15 @@ function render() {
   }
 
   drawGimmicks();
+  drawDevices(ctx);
+  if(L.boss)drawArena(L.boss);
   // enemies
   for (const e of L.enemies) {
     if (!e.alive && e.squish <= 0) continue;
     if (e.x < cam.x-70 || e.x > cam.x+W+70) continue;
-    if (!['ghost','bat','thwomp'].includes(e.type)) drawShadow(e);
-    window.LumenCreatures.draw(ctx,e,worldTime);
+    if (!e.flying && !['ghost','bat','thwomp'].includes(e.type)) drawShadow(e);
+    if(e.ancient) window.LumenBestiary.draw(ctx,e,worldTime);
+    else window.LumenCreatures.draw(ctx,e,worldTime);
   }
 
   // bullets
@@ -1390,7 +1514,7 @@ function render() {
 
   drawShots();
   // A stone arch frames the light at the end of the route.
-  if (L.goal && L.goal.x-cam.x < W+80) {
+  if (!L.boss?.hp && L.goal && L.goal.x-cam.x < W+80) {
     const { x, y } = L.goal;
     ctx.save();ctx.translate(x,y);
     const light=ctx.createRadialGradient(0,5,3,0,0,62);
@@ -1450,6 +1574,7 @@ function render() {
   }
   ctx.restore();
 
+  if(L.boss?.active)drawBossMeter(L.boss);
   // 능력 획득 배너
   if (banner && banner.t > 0) {
     const a = Math.min(1, banner.t * 2, (3 - banner.t) * 4);

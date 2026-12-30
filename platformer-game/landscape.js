@@ -202,6 +202,7 @@ window.LumenLandscape = (() => {
     }
     wash(g,690,265,420,191,p.fog+'70');
 
+    sanctuary(g,p,phase);
     // The lake reflects the mountain range in broken strips.
     g.fillStyle=gradient(g,LAKE,H-LAKE,...p.water); g.fillRect(0,LAKE,SKY,H-LAKE);
     wash(g,690,LAKE,200,177,p.fog+'b8');
@@ -309,7 +310,272 @@ window.LumenLandscape = (() => {
     return g.canvas;
   }
 
-  function build(theme,seed) {
+  // A distant causeway and terraced sanctuaries. The arch openings show the
+  // landscape behind them, and the entire skyline is reflected by the lake.
+  function sanctuary(g,p,phase) {
+    g.save();
+    const silhouettes = gradient(g,173,175,p.hills[1]+'98',p.hills[0]+'84',p.fog+'37');
+    g.fillStyle=silhouettes;
+    const y=288+phase*6;
+    for(let x=0; x<SKY; x+=53) {
+      if (x>512 && x<691) continue;
+      g.beginPath(); g.moveTo(x,y); g.lineTo(x+53,y);
+      g.lineTo(x+53,LAKE); g.lineTo(x+48,LAKE);
+      g.lineTo(x+48,y+37); g.bezierCurveTo(x+45,y+3,x+8,y+3,x+5,y+37);
+      g.lineTo(x+5,LAKE); g.lineTo(x,LAKE); g.fill();
+      g.fillRect(x-2,y-2,6,14);
+      if(random()<.38)g.fillRect(x,y-3-random()*16,4,19);
+    }
+    for(const [cx,sz] of [[156,.85],[406,1.13],[786,.64],[986,1.5]]) {
+      g.save();g.translate(cx,y);g.scale(sz,sz);
+      g.fillRect(-73,0,146,(LAKE-y)/sz);
+      for(let k=0;k<7;k++) {
+        const w=17+k*8;
+        g.fillRect(-w,-56+k*8,w*2,8);
+        g.fillRect(-w-2,-57+k*8,w*2+4,2);
+      }
+      for(let i=0;i<3;i++)g.fillRect(-14+11*i,-73,5,17);
+      g.fillRect(-17,-77,34,5);g.fillRect(-11,-80,22,3);
+      g.fillRect(-2,-91,4,12);
+      for(let side of [-1,1]) {
+        for(let i=0;i<3;i++) {
+          const x=side*(46+13*i),h=23+random()*41;
+          g.fillRect(x,-h,7,h); g.fillRect(x-1,-h,9,3);
+          g.fillRect(x+2,-h-5,3,7);
+        }
+      }
+      g.restore();
+    }
+    g.restore();
+  }
+
+  function polygon(g,color,...coords) {
+    g.beginPath();g.moveTo(coords[0],coords[1]);
+    for(let i=2;i<coords.length;i+=2)g.lineTo(coords[i],coords[i+1]);
+    g.closePath();g.fillStyle=color;g.fill();
+  }
+  function arc(g,x,y,r,color,width,a=0,b=Math.PI*2) {
+    g.beginPath();g.arc(x,y,r,a,b);g.strokeStyle=color;g.lineWidth=width;g.stroke();
+  }
+
+  function dial(g,x,y,r,metal) {
+    g.save();g.translate(x,y);
+    arc(g,0,0,r,metal,.9);
+    arc(g,0,0,r+7,metal,.7);
+    for(let i=0;i<48;i++){
+      g.rotate(Math.PI/24);
+      g.fillStyle=metal;g.fillRect(-.65,r+1,1.3,i%2?2:4.5);
+      if(!(i%6))polygon(g,metal,-3,r+7,0,r+19,3,r+7,0,r+5);
+    }
+    g.restore();
+  }
+  // Worn sun-facing facets, chipped corners and seams. Local coordinates
+  // let the same masonry become a pier or a wedge in the vaulted crown.
+  function stone(g,p,x,y,w,h,flare=0) {
+    const [high,mid,deep]=p.hills;
+    g.save();g.translate(x,y);
+    const chip=2+random()*6, left=flare, right=w-flare;
+    polygon(g,deep,0,1,w,0,right,h+3,left,h+3);
+    polygon(g,gradient(g,0,h,high,mid,deep),0,2,w-chip,0,w,chip,
+      right-1,h-1,left+chip,h,left,h-chip);
+    g.clip();
+    polygon(g,'#08132268',0,4,w*.48,0,w*.28,h*.4,w*.33,h*.57,w*.16,h,0,h);
+    polygon(g,p.stone+'45',w-3,0,right-4,h,left,h-1,right-7,h-5,w-8,h*.25);
+    for(let i=0;i<w*h/70;i++){
+      const u=random()*w,v=random()*h;
+      polygon(g,i%2?'#08162c3c':'#fff9b623',u,v,u+random()*7,v-1.7,u+1,v+2.5);
+    }
+    if (random()>.26) {
+      const u=w*(.25+random()*.55);
+      polygon(g,deep+'ce',u,0,u-3,7,u+4,12,u-4,25,u+1,12,u-5,8,u-3,0);
+    }
+    polygon(g,p.fog+'a0',0,2,w,0,w,1.7,0,3);
+    g.restore();
+  }
+
+  function ivy(g,x,y,w,h) {
+    for(let i=0;i<w*.4;i++) {
+      const u=random()*w,xx=x+u;
+      const height=h*random()**2*(.65+.35*Math.sin(u*.18))+5;
+      g.fillStyle='#172f2a'; g.fillRect(xx,y,1,height);
+      for(let v=-random()*9;v<height;v+=3) {
+        const side=random()>.5?1:-1, size=2+random()*6;
+        const shade=v<0?'#95a94e':random()<.5?'#285648':'#446f43';
+        polygon(g,shade,xx,y+v,xx+side*size,y+v-1,xx+side*size*.7,y+v+size,xx,y+v+3);
+        if(v<1) polygon(g,'#dae17a',xx,y+v,xx+side*size,y+v-1,xx,y+v+2);
+      }
+    }
+  }
+
+  // Carved piers taper upward. Vines, ice, and inset geodes differ by biome.
+  function pier(g,theme,p,x,y,height) {
+    g.save(); g.translate(x,y);
+    for(let v=height-40;v>=-39;v-=40) {
+      stone(g,p,-22,Math.max(v,0),44,Math.min(v+40,40));
+    }
+    const inset=p.hills[2], gilt=theme==='frost'?'#8cd6df':'#edb966';
+    g.fillStyle=inset+'af';g.fillRect(-12,7,24,height-7);
+    for(const s of [-1,1]){
+      g.fillStyle='#00071c65';g.fillRect(s*16,9,3,height-10);
+      g.fillStyle=p.stone+'72';g.fillRect(s*16,9,1,height-13);
+      g.fillStyle=gilt+'9c';g.fillRect(s*11,19,1,height-24);
+      polygon(g,gilt+'a6',s*11,43,s*9,52,s*11,60,s*13,52);
+    }
+    for(let v=35,k=0;v<height-22;v+=26,k++) {
+      g.save();g.translate(0,v);g.rotate(k%3===1?Math.PI:0);
+      g.strokeStyle=gilt+'ce';g.lineWidth=1.35;
+      g.beginPath();
+      g.moveTo(-6,-7);g.lineTo(0,0);g.lineTo(6,-7);
+      g.moveTo(0,-9);g.lineTo(0,8);
+      if(k%3===0){g.moveTo(-6,-7);g.lineTo(0,-13);g.lineTo(6,-7);}
+      if(k%3===1){g.moveTo(-6,3);g.lineTo(0,8);g.lineTo(6,3);}
+      g.stroke();
+      disc(g,0,10,1.4,gilt);g.restore();
+    }
+    for(const v of [16,height-18]) {
+      stone(g,p,-26,v-9,52,10);
+      g.fillStyle=gilt+'b6';g.fillRect(-25,v-3,50,1.4);
+    }
+    stone(g,p,-34,-9,68,16,4);
+    stone(g,p,-31,height-18,62,18,-3);
+    if(theme==='pine')ivy(g,x<0?-34:-15,-8,45,82);
+    if(theme==='frost') {
+      g.fillStyle=p.snow;g.fillRect(-32,-10,63,3);
+      for(let i=0;i<12;i++){
+        const a=52*random()-26;
+        polygon(g,p.ice+'b7',a,-9,a+5,-9,a+2,5+random()*26);
+      }
+    }
+    g.restore();
+  }
+
+  function gate(g,theme,p,x,base,scale,hero) {
+    g.save();g.translate(x,base);g.scale(scale,scale);
+    const pi=Math.PI, gilt=theme==='frost'?'#baf6fd':'#ffce74';
+    for(const s of [-1,1]) {
+      const h=hero||s<0?210:145+random()*65;
+      pier(g,theme,p,s*167,-h,h);
+    }
+    g.translate(0,-216);
+    for(let k=-8;k<=8;k++) {
+      if(!hero && k>=-3)continue;
+      g.save();g.rotate(k*pi/17);
+      const size=k===0?59:37+random()*7;
+      g.translate(0,-146-size);
+      stone(g,p,-18,0,36,size,4);
+      g.fillStyle=gilt+'8e';g.fillRect(-15,size-6,30,1.2);
+      const y=size-18;
+      polygon(g,p.hills[2],0,y-12,10,y,0,y+12,-10,y);
+      polygon(g,gilt+'d6',0,y-9,8,y,0,y+9,-8,y);
+      polygon(g,p.hills[1],0,y-7,6,y,0,y+7,-6,y);
+      if(!k) {
+        wash(g,0,y,36,38,'#26fcd9b2');
+        polygon(g,'#d1ffed',0,y-8,5,y,0,y+8,-5,y);
+      } else disc(g,0,y,2,gilt+'ba');
+      g.restore();
+    }
+    if(hero) {
+      arc(g,0,0,140,gilt,1,pi,2*pi);
+      arc(g,0,0,133,gilt,.7,pi,2*pi);
+      for(let i=-25;i<=25;i++) {
+        g.save();g.rotate(i*pi/50);g.fillStyle=gilt;
+        g.fillRect(-.8,-140,1.6,i%5?4:15);
+        if(!(i%5))polygon(g,gilt,0,-130,3,-124,0,-117,-3,-124);
+        g.restore();
+      }
+    }
+    if(theme==='pine') {
+      ivy(g,-183,-83,50,93);
+      if(hero) {
+        ivy(g,139,-92,43,78);ivy(g,-112,-159,42,50);ivy(g,47,-172,57,60);
+      } else ivy(g,-130,-132,27,63);
+    }
+    g.restore();
+  }
+
+  function plinth(g,p,x,y,w) {
+    const [high,mid,deep]=p.hills;
+    g.fillStyle=gradient(g,y,25,mid,deep);g.fillRect(x,y,w,25);
+    g.fillStyle=high;g.fillRect(x,y,w,2);
+    for(let i=0;i<3;i++) {
+      const top=y+7+i*8,left=x-7*i;
+      g.fillStyle=deep;g.fillRect(left,top,w+i*14,8);
+      g.fillStyle=mid;g.fillRect(left,top,w+i*14,1.5);
+    }
+    for(let i=0;i<w*.75;i++){
+      const u=x-20+random()*(w+20),v=y+7+random()*26;
+      g.fillStyle=random()<.5?high+'71':deep+'ad';
+      g.fillRect(u,v,random()*32,.5+random());
+    }
+  }
+
+  function ruins(g,theme,p,seed,title) {
+    const torches=[];
+    const torch=(x,y,s)=>{
+      g.save();g.translate(x,y);g.scale(s,s);
+      pier(g,theme,p,0,13,84);
+      polygon(g,p.hills[2],-29,0,29,0,18,15,-18,15);
+      g.fillStyle='#f0ba6e';g.fillRect(-30,-1,60,3);
+      wash(g,0,-11,65,67,'#f78b3775');
+      torches.push({x,y,s});
+      g.restore();
+    };
+    if(title) {
+      gate(g,theme,p,690,426,1,true);
+      pier(g,theme,p,951,91,325);
+      pier(g,theme,p,421,164,269);
+      torch(586,345,.86);torch(907,300,.92);
+      plinth(g,p,370,426,283);
+      wash(g,690,172,166,120,'#ffda7b48');
+      dial(g,690,172,51,'#b07e36c4');
+      arc(g,690,172,38,'#fffcce',2);
+      // Edge light crosses the court from the sun, behind the spirit.
+      polygon(g,gradient(g,140,284,'#fff5bc60','#ffe59e00'),640,137,690,142,540,453,339,454);
+      wash(g,531,432,206,58,p.hills[2]+'bf');
+      return torches;
+    }
+    // Set back in the middle distance so the architecture doesn't read as
+    // extra collision geometry. The landmarks drift with the nearer shore.
+    const offset=(seed*89)%201;
+    const later=seed>=24;
+    gate(g,theme,p,271+offset,430,later?.81:.63,false);
+    pier(g,theme,p,1127,196+offset*.4,236-offset*.4);
+    pier(g,theme,p,1192,276,154);
+    plinth(g,p,1090,429,146);
+    if(later) {
+      gate(g,theme,p,862-offset*.5,430,.45,false);
+      torch(1037,362,.66);
+      plinth(g,p,1009,426,55);
+      plinth(g,p,862-offset*.5-104,429,208);
+    }
+    const half=later?174:143;
+    const center=271+offset;
+    plinth(g,p,center-half,429,half*2);
+    torch(595,362,.69);
+    plinth(g,p,567,427,56);
+    g.save();g.globalCompositeOperation='source-atop';
+    g.fillStyle=gradient(g,89,362,p.sky[1]+'83',p.hills[0]+'5e',p.hills[2]);
+    g.fillRect(0,0,TILE,H);g.restore();
+    return torches;
+  }
+
+  function flame(g,x,y,s,t) {
+    g.save();g.translate(x,y); g.scale(s,s);
+    g.globalAlpha=.76+.13*Math.cos(7*t);
+    const bend=3*Math.sin(t*10);
+    for(let k=0;k<2;k++){
+      g.beginPath();g.moveTo(-17,0);
+      g.quadraticCurveTo(-23,-11,-10,-25);
+      g.quadraticCurveTo(-11,-16,-6,-16);
+      g.quadraticCurveTo(5,-26,bend-3,-44+4*Math.cos(11*t));
+      g.quadraticCurveTo(14+bend,-29,10,-15);
+      g.lineTo(15,-21);g.quadraticCurveTo(23,-6,14,0);
+      g.fillStyle=k?'#fff9b7':'#ff952f';g.fill();g.scale(.63,.62);
+    }
+    g.restore();
+  }
+
+  function build(theme,seed,title) {
     let state = 237 + (seed+11)*7393;
     random = () => (state=state*16807%2147483647)/2147483647;
     const p=palettes[theme], skyLayer=surface(SKY,H);
@@ -322,8 +588,10 @@ window.LumenLandscape = (() => {
       skyLayer.fillRect(0,0,SKY,H);
     }
     const bank=shore(theme,p,false), front=shore(theme,p,true);
+    const relief=surface(title?W:TILE,H);
+    const torches=ruins(relief,theme,p,seed,title);
     const flecks=Array.from({length:68},()=>[random(),random(),random(),random()*6.28]);
-    return {theme, seed, p, sky:skyLayer.canvas, bank, front, flecks};
+    return {theme, seed, p, title, sky:skyLayer.canvas, bank, front, flecks, relief:relief.canvas, torches};
   }
   function scroll(g,layer,camX,speed) {
     const dx = ((Math.round(camX*speed)%TILE)+TILE)%TILE;
@@ -344,9 +612,9 @@ window.LumenLandscape = (() => {
     }
   }
 
-  function draw(g,theme='pine',camX=0,time=0,seed=0) {
+  function draw(g,theme='pine',camX=0,time=0,seed=0,title=false) {
     if (!palettes[theme]) theme='pine';
-    if(!cache || cache.theme!==theme || cache.seed!==seed) cache=build(theme,seed);
+    if(!cache || cache.theme!==theme || cache.seed!==seed || cache.title!==title) cache=build(theme,seed,title);
     const {p,sky,bank,front,flecks}=cache;
     const dx=Math.max(0,Math.min(SKY-W,Math.round(camX*.022)));
     g.save();
@@ -359,7 +627,16 @@ window.LumenLandscape = (() => {
       g.globalAlpha=.4+.32*Math.sin(time*(s*3+1.1)+f);
       g.fillRect(690-dx+(u-.5)*(48+y*159)+2*Math.sin(time+f),LAKE+y*126,2+s*12,.5+s*.8);
     }
-    g.globalAlpha=1; scroll(g,bank,camX,.108); scroll(g,front,camX,.32);
+    g.globalAlpha=1; scroll(g,bank,camX,.108);
+    if(title) {
+      scroll(g,front,camX,.32);
+      g.drawImage(cache.relief,0,0);
+    } else scroll(g,cache.relief,camX,.21);
+    for(const {x,y,s} of cache.torches) {
+      const px=title?x:((x-Math.round(camX*.21)+50)%TILE+TILE)%TILE-50;
+      if(px<W+46)flame(g,px,y,s,time+x);
+    }
+    if(!title)scroll(g,front,camX,.32);
     if(theme==='frost'||theme==='ember') {
       const snow=theme==='frost';
       g.fillStyle=snow?'#d9f6ff':'#ffa561';

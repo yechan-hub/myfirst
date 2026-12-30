@@ -20,7 +20,7 @@ function expeditionLevels(makeLevel) {
         l.power(5, 11, 'glide'); l.sign(7, 8, '내려올 때 점프를 꾹 눌러 활공!');
         l.plat(11, 9, 4); l.plat(16, 6, 4); l.coin(5, 16, 17, 18);
         l.plat(20, 11, 3); l.plat(26, 10, 3); l.coin(7, 22, 24, 26); l.coin(10, 21);
-        l.frog(42); l.solid(40, 10, 1, 2); l.coin(9, 40);
+        l.beast('asp',42); l.device('bridge',15,11,14); l.solid(40, 10, 1, 2); l.coin(9, 40);
         l.wind(47, 3, 3, 10); l.plat(51, 6, 4); l.power(53, 5, 'magnet');
         l.crumble(51, 11, 4); l.mover(56, 10, 3, 2, -2, 1.1); l.coin(8, 56, 58);
         l.bat(64, 6, 2); l.coin(11, 66, 67); l.spring(75);
@@ -32,7 +32,7 @@ function expeditionLevels(makeLevel) {
         l.sign(6, 8, '분홍 발판은 멈추면 무너져요'); l.coin(11, 5, 7, 9);
         l.crumble(11, 11, 4); l.crumble(17, 9, 3); l.plat(22, 7, 4);
         l.coin(10, 12, 13); l.coin(8, 18); l.coin(6, 23, 24); l.power(25, 6, 'jump3');
-        l.bat(28, 8, 2); l.thwomp(40, 5);
+        l.beast('ibis',28); l.thwomp(40, 5);
         l.mover(43, 10, 3, 3, -3, 1.2); l.crumble(50, 9, 3); l.plat(54, 8, 3);
         l.coin(6, 46, 47, 48); l.coin(8, 51); l.coin(7, 55); l.spikes(58, 59);
         l.wind(72, 4, 3, 9); l.crumble(76, 7, 4); l.coin(6, 77, 78);
@@ -44,7 +44,7 @@ function expeditionLevels(makeLevel) {
       [[0, 23], [28, 45], [52, 75], [81, 100], [108, 125]], [39, 90], l => {
         l.power(5, 11, 'rebound'); l.sign(7, 7, '벽에 닿을 때 점프해 보세요');
         l.solid(12, 9, 2, 3); l.solid(18, 6, 2, 6); l.coin(8, 12); l.coin(5, 18, 19);
-        l.coin(10, 15, 16); l.plat(23, 8, 4); l.bat(28, 6, 2); l.coin(7, 24, 25);
+        l.coin(10, 15, 16); l.plat(23, 8, 4); l.beast('moth',28,6); l.coin(7, 24, 25);
         l.spikes(31, 32); l.coin(8, 31, 32); l.plat(46, 10, 3); l.mover(50, 9, 2, 0, -4, 1.2);
         l.solid(55, 9, 3, 3); l.solid(62, 6, 2, 6); l.coin(8, 56); l.coin(5, 62);
         l.plat(58, 4, 3); l.power(59, 3, 'shield'); l.breakable(66, 10, 3, 2);
@@ -57,7 +57,7 @@ function expeditionLevels(makeLevel) {
       [[0, 10], [29, 46], [67, 87], [105, 111], [122, 131]], [38, 78, 108], l => {
         l.sign(6, 8, '바람을 타면 위쪽 길이 열려요'); l.wind(11, 3, 3, 10);
         l.plat(15, 5, 4); l.coin(4, 16, 17); l.plat(15, 11, 3);
-        l.mover(20, 10, 3, 0, -4, 1); l.crumble(25, 8, 4); l.coin(7, 26, 27); l.bat(31, 6, 2);
+        l.mover(20, 10, 3, 0, -4, 1); l.crumble(25, 8, 4); l.coin(7, 26, 27); l.beast('orbiter',31,6);
         l.spring(45); l.plat(48, 4, 4); l.coin(3, 49, 50); l.power(51, 3, 'dash2');
         l.plat(47, 10, 3); l.crumble(53, 9, 4); l.plat(59, 7, 3); l.coin(6, 59, 60);
         l.mover(63, 8, 3, 1, 2, 1.4); l.spikes(70, 71); l.coin(8, 70, 71);
@@ -72,10 +72,10 @@ function expeditionLevels(makeLevel) {
     stage('mesa', '붉은 모래문', 32, 116,
       [[0, 22], [27, 44], [53, 68], [75, 98], [105, 115]], [34, 86], l => {
         l.power(5, 11, 'pulse'); l.sign(7, 8, 'Shift로 대시하면 충격파가 퍼져요');
-        l.solid(11, 10, 1, 2); l.spiky(15); l.enemy(20); l.coin(8, 14, 16, 18);
+        l.solid(11, 10, 1, 2); l.spiky(15); l.beast('lotus',20); l.coin(8, 14, 16, 18);
         l.plat(23, 10, 4); l.coin(9, 24, 25); l.thwomp(40); l.coin(11, 42);
         l.crumble(45, 11, 3); l.plat(50, 9, 4); l.coin(8, 51, 52); l.power(53, 8, 'fire');
-        l.solid(55, 10, 2, 2); l.charger(61); l.solid(67, 10, 2, 2);
+        l.solid(55, 10, 2, 2); l.beast('tortoise',61); l.solid(67, 10, 2, 2);
         l.coin(9, 56, 67); l.mover(70, 8, 3, 1, 2, 1.4); l.bat(76, 6, 2, 1.9);
         l.spikes(78, 80); l.coin(8, 78, 79, 80); l.solid(91, 9, 2, 3);
         l.breakable(95, 10, 2, 2); l.coin(11, 95, 96); l.plat(100, 10, 3);
@@ -86,7 +86,7 @@ function expeditionLevels(makeLevel) {
         l.sign(6, 8, '돌기둥 사이로 바람이 불어요'); l.coin(11, 6, 8);
         l.solid(14, 10, 3, 4); l.solid(20, 8, 3, 6); l.solid(26, 6, 3, 8);
         l.wind(23, 3, 3, 10); l.coin(9, 15); l.coin(7, 21); l.coin(5, 26, 27, 28);
-        l.bat(33, 6, 3); l.thwomp(48, 4); l.solid(53, 10, 2, 4); l.solid(57, 7, 2, 7);
+        l.beast('ankh',33,6); l.thwomp(48, 4); l.solid(53, 10, 2, 4); l.solid(57, 7, 2, 7);
         l.coin(9, 53); l.coin(6, 57, 58); l.power(72, 11, 'rebound');
         l.spring(75); l.plat(79, 4, 3); l.coin(3, 79, 80); l.power(81, 3, 'speed');
         l.solid(79, 10, 3, 4); l.solid(85, 8, 2, 6); l.crumble(89, 6, 4);
@@ -114,7 +114,7 @@ function expeditionLevels(makeLevel) {
         l.plat(48, 9, 4); l.portal(50, 8, 70, 5); l.plat(68, 6, 4); l.power(69, 5, 'mega');
         l.firebar(54, 10, 4, 2); l.firebar(60, 9, 4, -2); l.coin(7, 54, 59);
         l.mover(62, 11, 3, 3, -2, 1.3); l.plat(69, 10, 3); l.coin(9, 70);
-        l.spikes(75, 76); l.coin(8, 75, 76); l.solid(88, 10, 2, 2); l.turret(95, -1, 11, 1.6);
+        l.spikes(75, 76); l.coin(8, 75, 76); l.solid(88, 10, 2, 2); l.beast('oracle',95);
         l.blink(98, 11, 5, 'b'); l.solid(104, 10, 4, 4); l.blink(109, 9, 4, 'a');
         l.coin(9, 105); l.coin(7, 109, 111); l.thwomp(129, 5); l.thwomp(134, 4); l.coin(11, 131, 132);
       }),
@@ -122,7 +122,7 @@ function expeditionLevels(makeLevel) {
     // 17–20 · 빙하 산맥
     stage('frost', '서리꽃 호수', 198, 118,
       [[0, 19], [29, 46], [65, 82], [94, 117]], [37, 74, 99], l => {
-        l.power(5, 11, 'focus'); l.sign(7, 8, 'E로 시간을 늦춰 타이밍을 잡아요');
+        l.device('pool',20,9,9);l.power(5, 11, 'focus'); l.sign(7, 8, 'E로 시간을 늦춰 타이밍을 잡아요');
         l.spikes(13, 15); l.coin(8, 13, 14, 15); l.mover(20, 10, 3, 5, -2, 1.8);
         l.coin(7, 23, 24, 25); l.bat(31, 7, 2, 2.2); l.power(42, 11, 'ice');
         l.mover(47, 10, 3, 0, -4, 1.8); l.plat(52, 7, 3); l.mover(57, 8, 3, 4, 2, 1.6);
@@ -175,7 +175,7 @@ function expeditionLevels(makeLevel) {
       [[0, 18], [29, 49], [69, 89], [98, 125]], [37, 76, 106], l => {
         l.sign(6, 8, '불꽃이 아래로 돌 때 뛰어넘어요');
         l.firebar(13, 10, 5, 1.8); l.coin(7, 12, 13, 14); l.solid(21, 10, 2, 4);
-        l.solid(25, 8, 2, 6); l.coin(9, 21); l.coin(7, 25); l.bat(31, 6, 2);
+        l.solid(25, 8, 2, 6); l.coin(9, 21); l.coin(7, 25); l.beast('orbiter',31,6);
         l.power(42, 11, 'pulse'); l.spikes(46, 48); l.coin(8, 46, 47, 48);
         l.plat(51, 10, 3); l.solid(56, 8, 3, 6); l.firebar(57, 7, 4, -2);
         l.coin(9, 52); l.coin(4, 57); l.mover(61, 9, 3, 3, 1, 1.4); l.coin(8, 62, 64);
@@ -215,7 +215,7 @@ function expeditionLevels(makeLevel) {
     stage('ember', '여명의 칼데라', 18, 154,
       [[0, 14], [31, 52], [68, 89], [102, 118], [136, 153]], [40, 77, 110, 141], l => {
         l.sign(6, 8, '마지막 능선! 동틀 때까지 달려요'); l.power(8, 11, 'rescue');
-        l.spring(13); l.plat(16, 4, 4); l.coin(3, 16, 17, 18); l.crumble(16, 11, 4);
+        l.device('ring',23,7); l.spring(13); l.plat(16, 4, 4); l.coin(3, 16, 17, 18); l.crumble(16, 11, 4);
         l.mover(22, 9, 3, 2, -3, 1.6); l.plat(28, 8, 3); l.coin(7, 28, 29);
         l.firebar(34, 10, 4, 2); l.solid(45, 10, 1, 2); l.charger(49);
         l.solid(54, 10, 2, 4); l.solid(59, 8, 2, 6); l.solid(64, 6, 2, 8);
