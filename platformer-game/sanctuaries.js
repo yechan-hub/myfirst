@@ -38,8 +38,8 @@ function resetArena(b) {
   b.active=false; b.t=0; b.flash=0; b.threats=undefined;
 }
 
-function strikeGuardian(b, damage) {
-  if (!b.active || b.flash>0 || b.hp<=0) return;
+function strikeGuardian(b, damage, ignoreFlash=false) {
+  if (!b.active || (b.flash>0 && !ignoreFlash) || b.hp<=0) return;
   b.hp=Math.max(0,b.hp-damage);
   b.flash=.31;
   shake=4;

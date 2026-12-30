@@ -1,0 +1,107 @@
+/* The selector sits just below the spirit on the title screen. */
+#btn-jobs{
+  --job-color:#87f5dd;position:absolute;left:73.55cqw;bottom:4.4cqw;transform:translateX(-50%);
+  gap:.65em;white-space:nowrap;min-height:clamp(40px,4.3cqw,64px);padding:.65em 1.2em;
+  border:1px solid #ffdc8ba8;border-radius:8px;color:#ffdf95;
+  font-size:clamp(13px,1.4cqw,22px);font-weight:700;
+  background:linear-gradient(#163340f5,#071c27f5);box-shadow:0 5px 15px #00131e77,inset 0 0 0 3px #ffe2a209
+}
+#btn-jobs:hover{border-color:#ffeba9;background:#183e47}
+#btn-jobs svg{width:1.45em;height:1.45em;fill:#081d2d;stroke:var(--job-color);stroke-linejoin:round;stroke-width:1.7}
+#btn-jobs svg path+path{fill:var(--job-color);stroke:none}
+#job-name{color:#f7f5e6;font-weight:750;padding-right:.85em;border-right:1px solid #ecd49654}
+#btn-jobs:after{content:'';width:.36em;height:.36em;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+#btn-change-job{color:#ffdc95}
+#message .menu-row:has(#btn-change-job:not([hidden])){gap:1.4cqw;white-space:nowrap}
+
+#library .pane:has(.jobs){
+  width:min(89cqw,1340px);max-height:min(53cqw,94dvh);padding:2cqw 2.6cqw;border-color:#e4be7794;
+  background:radial-gradient(ellipse at top left,#1d4650,#0b2531 65%,#081e2a)
+}
+#library .pane:has(.jobs) h2{color:#ffdf9e}
+#library .pane:has(.jobs) #panel-note{margin:.25em 0 1em;color:#bdd4d6}
+#panel-list.jobs{
+  display:grid;grid-template-columns:1.48fr 1fr;gap:min(2.5cqw,38px);
+  min-height:0;padding:2px;scroll-padding:4px
+}
+.job-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:min(1cqw,16px);min-height:min(33.8cqw,510px)}
+#panel-list .job-roster button{
+  position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;padding:.15em .2em .62em;gap:.24em;
+  font-size:clamp(12px,1.45cqw,22px);font-weight:700;line-height:1.3;white-space:nowrap;outline-offset:-5px;
+  background:linear-gradient(#163844,#0b1f2d);color:#f6f1d9;border-radius:clamp(8px,1cqw,15px);
+  border:1px solid #c9d2bf44;touch-action:pan-y
+}
+#panel-list .job-roster canvas{flex:1;width:100%;height:0;min-height:0;object-fit:contain;pointer-events:none}
+#panel-list .job-roster button.equipped:after{content:'✓';position:absolute;right:.61em;top:.4em;color:#061f29;background:var(--job-color);border-radius:100%;width:1.3em;text-align:center;font-size:.9em}
+#panel-list .job-roster button:hover{border-color:var(--job-color);background:#284753}
+#panel-list .job-roster button[aria-pressed=true]{
+  color:var(--job-color);border-color:var(--job-color);
+  background:radial-gradient(ellipse at top,color-mix(in srgb,var(--job-color) 25%,#143440),#0b2530);
+  box-shadow:inset 0 0 0 2px #0d2231,inset 0 0 0 3px #fff2ba47
+}
+.job-details{display:flex;flex-direction:column;justify-content:space-between;gap:1.5em;align-self:center;min-width:0;font-size:clamp(12px,1.4cqw,21px)}
+.job-details h3,.job-details h4{display:flex;align-items:center;gap:.6em;line-height:1.4;white-space:nowrap}
+.job-details h3{font-size:1em;color:#ffebbe;padding-bottom:.95em;border-bottom:1px solid #d8c5983d}
+.job-details h3 b{font-size:1.75em;letter-spacing:-.04em}
+.job-details h3 em{font-style:normal;font-size:.86em;padding:.14em .6em;color:var(--job-color);border-radius:5px;background:#ffffff0d}
+.job-details h4{font-size:1.1em;color:var(--job-color);margin-top:1.1em}
+.job-details small{color:#c2d3d5;margin-left:auto;font-size:.8em;font-weight:500}
+.job-details kbd,#job-skill kbd{color:#0b2433;background:var(--job-color);border-radius:4px;text-align:center;font:bold .9em/1.42 system-ui;width:1.45em}
+#panel-list .job-details p{margin:.28em 0 0;font-size:1em;line-height:1.52;word-break:keep-all;overflow-wrap:anywhere}
+#panel-list #btn-equip{
+  display:block;text-align:center;background:linear-gradient(#ffeab2,#ebbb69);color:#142e33;font-size:1.08em;letter-spacing:.01em;
+  font-weight:800;border-radius:7px;min-height:42px;line-height:1.3;border:1px solid #ffe6a7;padding:.8em
+}
+#panel-list #btn-equip:hover{background:#ffefbd}
+
+/* One action in the free top-left slot on touchscreens. It also works with a mouse. */
+#touch #job-skill{
+  grid-area:1/1;white-space:nowrap;font-variant-numeric:tabular-nums;
+  color:var(--job-color);border:1.5px solid var(--job-color);background:#08202ce6
+}
+#touch #job-skill[data-status=active],#touch #job-skill.active{background:var(--job-color);color:#092433}
+#touch #job-skill[data-status=charging]{color:#cee0e5;background:#142636cc;border-color:#85979d}
+#job-skill kbd,#skill-name{display:none}
+@media (min-width:901px) and (not (any-pointer:coarse)){
+  #touch{display:flex;inset:auto 2cqw 2cqw auto}
+  #touch div:first-child,#touch button:not(#job-skill){display:none}
+  #touch div:last-child{display:flex}
+  #touch #job-skill{height:auto;min-height:3.65cqw;gap:.6em;font-size:clamp(13px,1.3cqw,20px);padding:.5em 1em;border-radius:9px}
+  #job-skill kbd,#skill-name{display:block}
+  #job-skill[data-status=ready] #skill-clock{display:none}
+  #job-skill[data-status=active] kbd{color:var(--job-color);background:#0b2c38}
+}
+@media (orientation:portrait) {
+  /* The portrait title only fills the upper portion. Anchor to the screen
+     instead so the job control clears the extra row shown for a saved run. */
+  #btn-jobs{left:50%;bottom:auto;top:calc(100dvh - max(3dvh,env(safe-area-inset-bottom)) - 44px);height:44px;min-height:44px;font-size:clamp(14px,3.75cqw,20px)}
+  #library .pane:has(.jobs){width:94cqw;max-height:94dvh;padding:4cqw;gap:1.1dvh}
+  #library .pane:has(.jobs) #panel-note{margin:0;font-size:13px;line-height:1.4}
+  #panel-list.jobs{display:flex;flex-direction:column;gap:1.7dvh}
+  .job-roster{gap:1.8cqw;min-height:min(56cqw,31dvh);flex:none}
+  #panel-list .job-roster button{font-size:clamp(11px,3.2cqw,16px);padding-bottom:.48em}
+  .job-details{font-size:clamp(13px,3.65cqw,18px);gap:1.7dvh;align-self:stretch}
+  .job-details h3{padding-bottom:.42em}
+  .job-details h3 b{font-size:1.4em}
+  .job-details h4{margin-top:.64em}
+  #message .menu-row:has(#btn-change-job:not([hidden])){gap:3.3cqw}
+  #message .minor{font-size:clamp(11px,3.3cqw,15px)}
+}
+@media (max-height:660px) and (orientation:portrait) {
+  #library .pane:has(.jobs) #panel-note{display:none}
+  #panel-list .job-details p{line-height:1.37;margin-top:.2em}
+}
+@media (max-height:505px) and (orientation:landscape) {
+  #library .pane:has(.jobs){width:95cqw;padding:1.4cqw 2cqw}
+  #library .pane:has(.jobs) #panel-note{display:none}
+  #panel-list.jobs{margin-top:.75cqw;grid-template-columns:1.28fr 1fr}
+  .job-roster{min-height:35cqw}
+  .job-details{gap:1.35cqw;font-size:clamp(11px,1.7cqw,14px)}
+  .job-details h3{padding-bottom:.4em}
+  .job-details h3 b{font-size:1.42em}
+  .job-details h4{margin-top:.6em}
+  #panel-list .job-details p{line-height:1.35}
+  #panel-list #btn-equip{min-height:36px;padding:.55em}
+  #btn-jobs{bottom:2.5cqw;min-height:36px}
+  #message .menu-row:has(#btn-change-job:not([hidden])){gap:1.4cqw}
+}

@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Lumen Leap — 고대의 수호자</title>
-  <meta name="description" content="빛의 정령 루멘과 함께 숲과 협곡, 빙하와 화산을 가로지르는 50개의 스테이지. 유적의 수호자 10명과 맞서고 34가지 능력을 찾아보세요." />
+  <meta name="description" content="빛의 정령 루멘과 함께 숲과 협곡, 빙하와 화산을 가로지르는 50개의 스테이지. 유적의 수호자 10명과 맞서고 여섯 직업으로 34가지 능력을 찾아보세요." />
   <link rel="stylesheet" href="style.css?v=6" />
   <link rel="stylesheet" href="atlas.css?v=6" />
+  <link rel="stylesheet" href="jobs.css?v=7" />
 </head>
 <body>
   <main id="wrap">
@@ -24,6 +25,10 @@
       <h2 class="subtitle">고대의 수호자</h2>
       <p id="save-info">50개 스테이지 · 수호자 10명 · 능력 34종</p>
       <button id="btn-start" class="btn">모험 시작</button>
+      <button id="btn-jobs" aria-haspopup="dialog">
+        <svg viewBox="0 0 26 26" aria-hidden="true"><path d="M13 2 23 7 21 18 13 24 5 18 3 7Z"/><path d="m13 6 2 5 4 2-4 1-2 5-2-5-4-1 4-2Z"/></svg>
+        <span id="job-name"></span><span>직업 선택</span>
+      </button>
       <div class="menu-row">
         <button id="btn-stages" class="minor">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"/></svg>스테이지 연습
@@ -43,7 +48,7 @@
     </div>
     <div id="touch" class="hidden" role="group" aria-label="터치 조작">
       <div><button data-key="ArrowLeft" aria-label="왼쪽">◀</button><button data-key="ArrowRight" aria-label="오른쪽">▶</button><button data-key="KeyS" aria-label="앉기 또는 내려찍기">↓</button></div>
-      <div><button data-key="KeyE" class="hidden">집중</button><button data-key="KeyQ" class="hidden">전환</button><button data-key="KeyC" class="hidden">공격</button><button data-key="ShiftLeft">대시</button><button data-key="Space">점프</button></div>
+      <div><button data-key="KeyF" id="job-skill" aria-keyshortcuts="F"><kbd>F</kbd><span id="skill-name"></span><span id="skill-clock"></span></button><button data-key="KeyE" class="hidden">집중</button><button data-key="KeyQ" class="hidden">전환</button><button data-key="KeyC" class="hidden">공격</button><button data-key="ShiftLeft">대시</button><button data-key="Space">점프</button></div>
     </div>
     <section id="message" class="overlay hidden">
       <div class="pane compact">
@@ -52,13 +57,14 @@
         <p id="msg-body"></p>
         <button id="btn-next" class="btn">계속</button>
         <div class="menu-row">
+          <button id="btn-change-job" class="minor">직업 변경</button>
           <button id="btn-skills" class="minor">조작과 능력</button>
           <button id="btn-field" class="minor">유적 도감</button>
           <button id="btn-menu" class="minor">첫 화면</button>
         </div>
       </div>
     </section>
-    <section id="library" class="overlay hidden" aria-label="모험 안내">
+    <section id="library" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="panel-name">
       <div class="pane">
         <div class="section-head"><h2 id="panel-name"></h2><button id="btn-close" aria-label="닫기">×</button></div>
         <p id="panel-note"></p>
@@ -69,18 +75,20 @@
   <script src="expedition.js?v=5"></script>
   <script src="landscape.js?v=5"></script>
   <script src="terrain.js?v=5"></script>
-  <script src="spirit.js?v=2"></script>
+  <script src="spirit.js?v=7"></script>
   <script src="creatures.js?v=2"></script>
   <script src="bestiary.js?v=5"></script>
   <script src="guardians.js?v=5"></script>
   <script src="devices.js?v=5"></script>
-  <script src="sanctuaries.js?v=6"></script>
+  <script src="sanctuaries.js?v=7"></script>
   <script src="ruins.js?v=5"></script>
   <script src="ability-art.js?v=6"></script>
   <script src="weapon-art.js?v=6"></script>
   <script src="movement-art.js?v=6"></script>
   <script src="relic-art.js?v=6"></script>
   <script src="atlas.js?v=6"></script>
-  <script src="game.js?v=6"></script>
+  <script src="jobs.js?v=7"></script>
+  <script src="job-effects.js?v=7"></script>
+  <script src="game.js?v=7"></script>
 </body>
 </html>

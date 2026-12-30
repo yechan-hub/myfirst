@@ -393,6 +393,7 @@ function saveGame(next = false) {
     coins: freshStage ? [] : L.coins.flatMap((c,i) => c.got ? [i] : []),
     rescued: !freshStage && L.rescued,
     lastLightUsed: !freshStage && L.lastLightUsed,
+    jobCooldown: freshStage ? 0 : jobCooldown,
     bossHp: freshStage ? undefined : L.boss?.hp,
   };
   storeProgress(SAVE_KEY, JSON.stringify(saved));
@@ -410,7 +411,7 @@ function newPlayer(protectedSpawn = false) {
   return {
     x: L.spawn.x * T + 7, y: L.spawn.y * T + 6, w: 26, h: STAND_H, vx: 0, vy: 0,
     onGround: isSolid(floor) || isPlat(floor), coyote: 0, buffer: 0, jumps: maxJumps(), face: 1, ride: null,
-    dash: 0, dashCd: 0, dashLeft: maxDash(), inv: protectedSpawn ? (has('amber') ? 2.4 : 1.6) : 0, protectedSpawn,
+    dash: 0, dashCd: 0, dashLeft: maxDash(), inv: protectedSpawn ? (has('amber') ? 2.4 : 1.6) + (job==='knight' ? .8 : 0) : 0, protectedSpawn,
     shield: has('shield') || has('mirror'), shieldCd: 0, sx: 1, sy: 1, trail: [],
     pound: 0, windup: 0, crouch: false, stride: 0, gliding: false, wallLock: 0,
   };
@@ -422,6 +423,8 @@ function snapCamera() {
 function loadLevel(i, saved = null) {
   levelIdx = i;
   L = LEVELS[i].data();
+  jobTime=0;
+  jobCooldown=Number.isFinite(saved?.jobCooldown) ? Math.max(0,Math.min(MAX_JOB_COOLDOWN,saved.jobCooldown)) : 0;
   L.rooms = LEVELS[i].rooms;
   L.powers = L.powers.filter(q => !has(q.type));
   L.rescued = Boolean(saved?.rescued);
@@ -450,7 +453,7 @@ function updateHud() {
   $('hud-level').textContent = (practice ? '연습 ' : '') + pad(levelIdx+1) + ' / ' + LEVELS.length + '  ·  ' + LEVELS[levelIdx].name;
   $('hud-coins').textContent = bossPractice ? '◆ 보스' : '✦ ' + got + ' / ' + L.coins.length;
   $('hud-lives').textContent = '♥'.repeat(Math.max(0,lives)) + '♡'.repeat(Math.max(0,3-lives));
-  for (const [key, visible] of [['KeyC',!!curWeapon() || !!L.boss?.active],['KeyQ',ownedWeapons().length>1],['KeyE',has('focus')||has('hourglass')]]) {
+  for (const [key, visible] of [['KeyC',!!curWeapon() || !!L.boss?.active],['KeyQ',ownedWeapons().length>1],['KeyE',canFocus()]]) {
     document.querySelector('[data-key="'+key+'"]').classList.toggle('hidden',!visible);
   }
   updateMeters();
@@ -465,7 +468,7 @@ function updateMeters() {
   else if (L.boss?.active) status.push('제단의 활');
   if (player.protectedSpawn) status.push('부활 보호');
   if (has('rescue') && !L.rescued) status.push('깃털');
-  if (has('focus') || has('hourglass')) status.push(focusLeft>0 ? '집중 '+focusLeft.toFixed(1) : focusCooldown>0 ? 'E '+Math.ceil(focusCooldown)+'초' : 'E 집중');
+  if (canFocus()) status.push(focusLeft>0 ? '집중 '+focusLeft.toFixed(1) : focusCooldown>0 ? 'E '+Math.ceil(focusCooldown)+'초' : 'E 집중');
   if (!savedOK) status.push('저장 불가');
   // Keep the same sprite while timers change.
   const weapon = w || (L.boss?.active ? 'altar' : '');
@@ -478,6 +481,7 @@ function updateMeters() {
   setLabel('hud-state',status.join(' · '));
   bar.hidden = !status.length;
   setLabel('hud-time',time.toFixed(1)+'s');
+  updateJobButton();
   $('distance').style.width = Math.min(100,Math.max(0,(player.x+13)/L.goal.x*100)).toFixed(1)+'%';
 }
 function clearInput() {
@@ -498,6 +502,7 @@ function showMessage(title, body, btn, action) {
   clearInput();
   $('btn-pause').disabled = true;
   $('touch').classList.add('hidden');
+  $('btn-change-job').hidden=state!=='pause';
   $('msg-title').textContent = title;
   $('msg-body').innerHTML = body;
   $('btn-next').textContent = btn;
@@ -510,7 +515,13 @@ function togglePause() {
   if (state === 'pause') return toPlay();
   if (state !== 'play') return;
   state = 'pause'; saveGame();
-  showMessage('일시정지', pad(levelIdx+1)+' · '+LEVELS[levelIdx].name+'<br>보유 능력 '+abilities.size+' / '+Object.keys(ABIL).length, '계속하기', toPlay);
+  showMessage('일시정지', '', '계속하기', toPlay);
+  updatePauseSummary();
+}
+function updatePauseSummary() {
+  const info=JOBS[job];
+  $('msg-body').innerHTML=pad(levelIdx+1)+' · '+LEVELS[levelIdx].name+' · 능력 '+abilities.size+' / '+Object.keys(ABIL).length+
+    '<br>'+info.name+' · F '+info.skill;
 }
 function titleScreen() {
   clearInput();
@@ -519,6 +530,8 @@ function titleScreen() {
   hud.classList.add('hidden'); $('touch').classList.add('hidden');
   $('title').classList.remove('hidden'); $('nav').classList.remove('hidden');
   const sv = loadSave();
+  job=preferredJob;
+  refreshJobName();
   $('btn-start').textContent = sv ? '이어하기' : '모험 시작';
   $('save-info').textContent = sv ? pad(sv.stage+1)+' · '+LEVELS[sv.stage].name+'  /  능력 '+sv.abil.length+'개' :
     LEVELS.length+'개 스테이지 · 수호자 10명 · 능력 '+Object.keys(ABIL).length+'종';
@@ -559,8 +572,8 @@ function showPanel(stages) {
   $('panel-name').textContent = stages ? '스테이지 연습' : '조작과 능력';
   const touch = window.matchMedia?.('(any-pointer: coarse), (max-width: 900px)').matches;
   $('panel-note').textContent = stages ? '원하는 구간을 골라 연습하세요. 이전 구간의 능력이 주어지며 본편 기록은 유지됩니다.' :
-    touch ? '왼쪽 ◀ ▶로 이동하며 오른쪽 점프를 눌러요. 한 번 더 누르면 공중 점프! ↓는 앉기와 내려찍기, Ⅱ는 일시정지예요. 능력을 얻으면 공격·전환·집중 버튼이 나타나요.' :
-    '← → / A D 이동  ·  Space / ↑ 두 번 점프  ·  ↓ / S 앉기와 내려찍기  ·  Shift 대시  ·  C 공격  ·  Q 무기 전환  ·  E 집중  ·  P 일시정지';
+    touch ? '왼쪽 ◀ ▶로 이동하며 오른쪽 점프를 눌러요. 한 번 더 누르면 공중 점프! ↓는 앉기와 내려찍기, Ⅱ는 일시정지예요. 능력을 얻으면 공격·전환·집중 버튼이 나타나요. 직업 버튼으로 전용 기술을 써요.' :
+    '← → / A D 이동  ·  Space / ↑ 두 번 점프  ·  ↓ / S 앉기와 내려찍기  ·  Shift 대시  ·  C 공격  ·  Q 무기 전환  ·  E 집중  ·  F 직업 기술  ·  P 일시정지';
   if (stages) {
     LEVELS.forEach((level,i) => {
       const btn=document.createElement('button'); btn.className=themeOf(i);
@@ -583,6 +596,7 @@ $('btn-new').onclick=()=>{
 $('btn-atlas').onclick=$('btn-field').onclick=()=>{
   setPanelOpen(true); showAtlas();
 };
+$('btn-jobs').onclick=$('btn-change-job').onclick=showJobs;
 $('btn-stages').onclick=()=>showPanel(true);
 $('btn-guide').onclick=$('btn-skills').onclick=()=>showPanel(false);
 $('btn-pause').onclick=togglePause;
@@ -657,11 +671,11 @@ function burst(x, y, color, n = 12, spd = 220, life = 0.6, size = 3) {
 function respawn() {
   resetArena(L.boss);
   player = newPlayer(true);
-  L.bullets = []; shots = []; focusLeft = 0;
+  L.bullets = []; shots = []; focusLeft = jobTime = 0;
   snapCamera(); updateHud(); saveGame();
 }
 function hurt(force) {
-  if (state!=='play' || player.inv>0) return;
+  if (state!=='play' || player.inv>0 || (!force && jobProtects())) return;
   if (force && has('rescue') && !L.rescued) {
     L.rescued = true;
     respawn();
@@ -671,7 +685,7 @@ function hurt(force) {
     return;
   }
   if (!force && player.shield) { // 방패가 막아줌
-    player.shield = false; player.shieldCd = has('mirror')?5:8; player.inv = has('amber')?2:1.2;
+    player.shield = false; player.shieldCd = has('mirror')?5:8; player.inv = (has('amber')?2:1.2)+(job==='knight'?.8:0);
     sfx.brk(); shake = 8; burst(player.x + 13, player.y + 17, '#7ef9ff', 26, 300, 0.7, 4);
     L.bullets = [];
     return;
@@ -763,7 +777,7 @@ function update(dt) {
   if (banner) banner.t -= dt;
   focusCooldown=Math.max(0,focusCooldown-dt);
   focusLeft=Math.max(0,focusLeft-dt);
-  if(hit('KeyE') && (has('focus')||has('hourglass')) && focusCooldown<=0) {
+  if(hit('KeyE') && canFocus() && focusCooldown<=0) {
     focusLeft=has('hourglass')?4:3; focusCooldown=has('hourglass')?8:12;
     sfx.warp(); burst(player.x+13,player.y+17,'#b3ecff',24,200,.6,3);
   }
@@ -802,11 +816,13 @@ function update(dt) {
   else p.buffer -= dt;
   // Don't spend the respawn grace period while waiting at a flag under turret fire.
   if (p.protectedSpawn && (!p.onGround || dir || sDown || down('Space','ArrowUp','KeyW','KeyZ','KeyC','KeyJ') ||
-      hit('Space','ArrowUp','KeyW','KeyZ','ShiftLeft','ShiftRight','KeyX','KeyC','KeyJ','KeyE'))) {
+      hit('Space','ArrowUp','KeyW','KeyZ','ShiftLeft','ShiftRight','KeyX','KeyC','KeyJ','KeyE','KeyF'))) {
     p.protectedSpawn = false;
   }
   if (!p.protectedSpawn) p.inv -= dt;
   p.coyote -= dt; p.dashCd -= dt; p.springT = (p.springT || 0) - dt;
+
+  updateJob(p,dt);
 
   // 앉기 (땅에서 S)
   if (p.onGround && !p.pound) setCrouch(p, sDown);
@@ -821,7 +837,7 @@ function update(dt) {
   // dash
   if (!p.pound && hit('ShiftLeft', 'ShiftRight', 'KeyX') && p.dashLeft > 0 && p.dashCd <= 0) {
     if (p.crouch) setCrouch(p, false);
-    p.dash = 0.16; p.dashCd = has('echo')?.29:.45; p.dashLeft--; p.vy = 0;
+    p.dash = 0.16; p.dashCd = (has('echo')?.29:.45)*(job==='rogue'?.75:1); p.dashLeft--; p.vy = 0;
     sfx.dash(); shake = 3;
     if (has('pulse')) dashWave(p);
   }
@@ -970,17 +986,19 @@ function update(dt) {
       updateHud(); saveGame();
     }
   }
-  if (has('magnet')||has('lodestar')) for (const c of L.coins) {
+  const starPull = job==='wanderer' && jobTime>0;
+  if (starPull||has('magnet')||has('lodestar')) for (const c of L.coins) {
     if (c.got) continue;
     const dx = p.x + 13 - c.x, dy = p.y + p.h / 2 - c.y, d = Math.hypot(dx, dy);
-    if (d < (has('lodestar') ? 246 : 180) && d > 1) {
-      const pull=has('lodestar')?580:420;
+    if (d < (starPull ? 420 : has('lodestar') ? 246 : 180) && d > 1) {
+      const pull=starPull?870:has('lodestar')?580:420;
       c.x+=dx/d*pull*dt;c.y+=dy/d*pull*dt;
     }
   }
   for (const c of L.coins) {
     if (!c.got && Math.abs(p.x + 13 - c.x) < 24 && Math.abs(p.y + p.h / 2 - c.y) < 28) {
       c.got = true;
+      if(job==='druid') jobCooldown=Math.max(0,jobCooldown-1);
       if(has('oasis') && lives<3 && L.coins.filter(c=>c.got).length===12) { lives++; sfx.check(); }
       sfx.coin(); burst(c.x, c.y, '#ffd76b', 14, 180, 0.5, 3); updateHud();
     }
@@ -990,6 +1008,7 @@ function update(dt) {
     // Spring jumps and gliding can carry the player far above the flag.
     if (!c.on && Math.abs(p.x + 13 - (c.tx * T + 20)) < 24 && p.y < (c.ty + 1) * T) {
       if(c.tx<=L.spawn.x) continue;
+      if(job==='wanderer') jobCooldown=0;
       c.on = true; L.spawn = { x: c.tx, y: c.ty }; L.rescued=false; sfx.check(); saveGame();
       burst(c.tx * T + 20, c.ty * T, '#3fffb0', 30, 260, 0.8, 3);
     }
@@ -1184,6 +1203,7 @@ function fireWeapon(p, type) {
     fireCd = 0.9; beep(1200, 0.15, 'triangle', 0.05, 400);
   }
   if(has('nova'))fireCd*=.75;
+  if(job==='ranger')fireCd*=.82;
 }
 
 function updateShots(dt, p) {
@@ -1391,7 +1411,7 @@ function finishLevel() {
 function render() {
   const theme=L ? themeOf(levelIdx) : 'pine';
   window.LumenLandscape.draw(ctx,theme,L?cam.x:0,gameTime,L?levelIdx:0,!L);
-  if (!L) { window.LumenSpirit.title(ctx,gameTime); return; }
+  if (!L) { window.LumenSpirit.title(ctx,gameTime,job); return; }
   if(focusLeft>0) {
     ctx.fillStyle='rgba(28,58,119,.26)';ctx.fillRect(0,0,W,H);
   }
@@ -1626,9 +1646,10 @@ function drawPlayer() {
     ctx.beginPath();ctx.ellipse(t.x+13,t.y+p.h*.46,11,14,0,0,7);ctx.fill();ctx.restore();
   }
   const glow=ctx.createRadialGradient(p.x+13,p.y+14,4,p.x+13,p.y+14,43);
-  glow.addColorStop(0,p.pound?'#ffe19db5':'#75ffe57a');glow.addColorStop(1,'#75ffe500');
+  glow.addColorStop(0,p.pound?'#ffe19db5':JOBS[job].hue+'7a');glow.addColorStop(1,JOBS[job].hue+'00');
   ctx.fillStyle=glow;ctx.fillRect(p.x-30,p.y-29,86,86);
-  window.LumenSpirit.draw(ctx,p,gameTime);
+  window.LumenSpirit.draw(ctx,p,gameTime,false,job);
+  if(jobTime>0) drawJobEffects(ctx,p,job,jobTime,gameTime);
 }
 
 function roundRect(x, y, w, h, r) {
